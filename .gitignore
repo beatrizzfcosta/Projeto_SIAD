@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Data (too large for GitHub; download separately, see README)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# R / RStudio
+.Rhistory
+.RData
+.Rproj.user/
+.Rapp.history
