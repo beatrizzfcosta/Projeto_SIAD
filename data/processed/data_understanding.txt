@@ -1,0 +1,134 @@
+Data Summary
+
+      id                   url               region           region_url         price                year     
+ Min.   :7.975e+09   Length   :295451   Length   :295451   Length   :295451   Min.   :0.000e+00   Min.   :1900  
+ 1st Qu.:7.981e+09   N.unique :295451   N.unique :   400   N.unique :   412   1st Qu.:6.200e+03   1st Qu.:2010  
+ Median :7.986e+09   N.blank  :     0   N.blank  :     0   N.blank  :     0   Median :1.250e+04   Median :2015  
+ Mean   :7.986e+09   Min.nchar:    49   Min.nchar:     4   Min.nchar:    25   Mean   :3.385e+18   Mean   :2013  
+ 3rd Qu.:7.991e+09   Max.nchar:   101   Max.nchar:    26   Max.nchar:    38   3rd Qu.:2.250e+04   3rd Qu.:2019  
+ Max.   :7.994e+09                                                            Max.   :1.000e+24   Max.   :2027  
+                                                                                                  NAs    :26    
+    manufacturer          model            condition          cylinders             fuel           odometer       
+ Length   :295451   Length   :295451   Length   :295451   Length   :295451   Length   :295451   Min.   :       1  
+ N.unique :    42   N.unique : 27961   N.unique :     6   N.unique :     8   N.unique :     5   1st Qu.:   67626  
+ N.blank  :     0   N.blank  :     0   N.blank  :     0   N.blank  :     0   N.blank  :     0   Median :  107500  
+ Min.nchar:     3   Min.nchar:     1   Min.nchar:     3   Min.nchar:     5   Min.nchar:     3   Mean   :  114562  
+ Max.nchar:    15   Max.nchar:   158   Max.nchar:     9   Max.nchar:    12   Max.nchar:     8   3rd Qu.:  147372  
+ NAs      : 10792   NAs      :  3348   NAs      :135490   NAs      : 80167   NAs      :  1131   Max.   :10000000  
+                                                                                                NAs    :4036      
+    title_status       transmission           VIN               drive          size                type       
+ Length   :295451   Length   :295451   Length   :295451   Length   :295451   Mode:logical   Length   :295451  
+ N.unique :     6   N.unique :     3   N.unique : 90093   N.unique :     3   NAs :295451    N.unique :    13  
+ N.blank  :     0   N.blank  :     0   N.blank  :     0   N.blank  :     0                  N.blank  :     0  
+ Min.nchar:     4   Min.nchar:     5   Min.nchar:     2   Min.nchar:     3                  Min.nchar:     3  
+ Max.nchar:    10   Max.nchar:     9   Max.nchar:    18   Max.nchar:     3                  Max.nchar:    11  
+ NAs      :  6816   NAs      :  1556   NAs      :121119   NAs      : 70375                  NAs      : 15809  
+                                                                                                              
+    paint_color         image_url         description      county              state             lat        
+ Length   :295451   Length   :295451   Length   :295451   Mode:logical   Length   :295451   Min.   :-46.16  
+ N.unique :    12   N.unique :181305   N.unique :231930   NAs :295451    N.unique :    51   1st Qu.: 34.06  
+ N.blank  :     0   N.blank  :     0   N.blank  :     0                  N.blank  :     0   Median : 38.85  
+ Min.nchar:     3   Min.nchar:    63   Min.nchar:     1                  Min.nchar:     2   Mean   : 38.76  
+ Max.nchar:     6   Max.nchar:    67   Max.nchar: 15890                  Max.nchar:     2   3rd Qu.: 43.59  
+ NAs      : 74718   NAs      :  3538   NAs      :     1                                     Max.   : 64.99  
+                                                                                            NAs    :149     
+      long            posting_date       seller_type           title           updated_date      address_street  
+ Min.   :-159.72   Length   :295451   Length   :295451   Length   :295451   Length   :295451   Length   :295451  
+ 1st Qu.:-121.47   N.unique :278467   N.unique :     2   N.unique :161274   N.unique :112386   N.unique : 11004  
+ Median :-110.96   N.blank  :     0   N.blank  :     0   N.blank  :     0   N.blank  :     0   N.blank  :     0  
+ Mean   :-104.15   Min.nchar:    24   Min.nchar:     5   Min.nchar:     1   Min.nchar:    24   Min.nchar:     1  
+ 3rd Qu.: -84.46   Max.nchar:    24   Max.nchar:     6   Max.nchar:    80   Max.nchar:    24   Max.nchar:    76  
+ Max.   : 178.88                                                            NAs      :179711   NAs      :138757  
+ NAs    :149                                                                                                     
+    address_city      address_state    address_postal_code  address_country    image_count        image_urls    
+ Length   :295451   Length   :295451   Length   :295451    Length   :295451   Min.   : 0.00   Length   :295451  
+ N.unique :  6953   N.unique :    57   N.unique : 14543    N.unique :     2   1st Qu.:12.00   N.unique :189472  
+ N.blank  :     0   N.blank  :     0   N.blank  :     0    N.blank  :     0   Median :19.00   N.blank  :     0  
+ Min.nchar:     3   Min.nchar:     2   Min.nchar:     5    Min.nchar:     2   Mean   :17.09   Min.nchar:    64  
+ Max.nchar:    25   Max.nchar:     2   Max.nchar:     6    Max.nchar:     2   3rd Qu.:24.00   Max.nchar:  1631  
+ NAs      : 14471   NAs      : 14471   NAs      : 14471    NAs      : 14471   Max.   :24.00   NAs      :  3538  
+                                                                                                                
+ delivery_available odometer_broken    odometer_rolled_over  monthly_payment    other_attributes 
+ Min.   :0.00000    Min.   :0.000000   Min.   :0.000000     Length   :295451   Length   :295451  
+ 1st Qu.:0.00000    1st Qu.:0.000000   1st Qu.:0.000000     N.unique :   464   N.unique :     1  
+ Median :0.00000    Median :0.000000   Median :0.000000     N.blank  :     0   N.blank  :     0  
+ Mean   :0.07329    Mean   :0.006918   Mean   :0.007761     Min.nchar:     2   Min.nchar:    17  
+ 3rd Qu.:0.00000    3rd Qu.:0.000000   3rd Qu.:0.000000     Max.nchar:     7   Max.nchar:    17  
+ Max.   :1.00000    Max.   :1.000000   Max.   :1.000000     NAs      :289398   NAs      :291688  
+ 
+ Data dim:
+ Linhas: 295451     
+ Colunas: 41
+ 
+ Quantidade de valores NA em cada coluna 
+                        n_na pct_na
+size                 295451  100.0
+county               295451  100.0
+other_attributes     291688   98.7
+monthly_payment      289398   98.0
+updated_date         179711   60.8
+address_street       138757   47.0
+condition            135490   45.9
+VIN                  121119   41.0
+cylinders             80167   27.1
+paint_color           74718   25.3
+drive                 70375   23.8
+type                  15809    5.4
+address_city          14471    4.9
+address_state         14471    4.9
+address_postal_code   14471    4.9
+address_country       14471    4.9
+manufacturer          10792    3.7
+title_status           6816    2.3
+odometer               4036    1.4
+image_url              3538    1.2
+image_urls             3538    1.2
+model                  3348    1.1
+transmission           1556    0.5
+fuel                   1131    0.4
+lat                     149    0.1
+long                    149    0.1
+id                        0    0.0
+url                       0    0.0
+region                    0    0.0
+region_url                0    0.0
+price                     0    0.0
+year                     26    0.0
+description               1    0.0
+state                     0    0.0
+posting_date              0    0.0
+seller_type               0    0.0
+title                     0    0.0
+image_count               0    0.0
+delivery_available        0    0.0
+odometer_broken           0    0.0
+odometer_rolled_over      0    0.0
+
+Quantidade de valores repetidos em cada coluna:
+sort(n_valores) 
+   other_attributes         seller_type     address_country        transmission               drive                fuel 
+                  1                   2                   2                   3                   3                   5 
+          condition        title_status           cylinders         paint_color                type        manufacturer 
+                  6                   6                   8                  12                  13                  42 
+              state       address_state              region          region_url     monthly_payment        address_city 
+                 51                  57                 400                 412                 464                6953 
+     address_street address_postal_code               model                 VIN        updated_date               title 
+              11004               14543               27961               90093              112386              161274 
+          image_url          image_urls         description        posting_date                 url 
+             181305              189472              231930              278467              295451 
+
+Conclusões:
+- Colunas size, county tem todos os valores NA.
+- A coluna other_attributes e monthly_payment tem 98% dos valores como NA.
+- posting_date and updating_date deveriam ser do tipo data e agora estão como char.
+- cylinders poderiamos tirar o texto "cylinders" e transformar a numérico.
+- seller_type, address_country, transmission, drive, fuel, condition, paint_color, type, manufacturer, 
+state, address_state, region e region_url devem ser do tipo factor.
+- delivery_available, odometer_broken e odometer_rolled_over é do tipo 0 ou 1 podemos mudar para logical ou factor
+- Não há linhas repetidas nem ids repetidos
+- Há 10288 carros com preço igual a zero
+- Há 73 carros com preço maior ou igual a 1000000
+- Há 339 carros com mais de 1000000km
+- Linhas quase vazias:
+- 205357 carros com VIN iguais.
+- 1428 carros tem pelo menos 15 colunas vazias.
