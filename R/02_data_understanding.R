@@ -1,9 +1,11 @@
 # data_understanding
 
+getwd()
+
 # Carregar os dados
 # na.strings = c("", "NA") -> as células vazias passam a contar como missing (NA).
 # Sem isto, nas colunas de texto um valor vazio "" não conta como NA.
-csv_file <- "/Users/beatrizfimadacosta/Projeto_SIAD/data/raw/vehicles.csv"
+csv_file <- "data/raw/vehicles.csv"
 df <- read.csv(csv_file, na.strings = c("", "NA"))
 
 # Resumo geral de cada coluna
