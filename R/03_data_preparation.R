@@ -77,3 +77,48 @@ summary(df$odometer)
 names(df)
 df$car_age <- max(df$year) - df$year
 summary(df$car_age)
+
+#6. missings de condition, fuel, transmission, title_status e cylinders 
+
+cols_cat <- c("condition", "fuel", "transmission", "title_status")
+
+# coloca o cylinders formatado de forma correta
+df$cylinders_num <- as.numeric(sub("^\\s*([0-9]+).*", "\\1", trimws(as.character(df$cylinders))))
+df$cylinders <- df$cylinders_num
+df$cylinders_num <- NULL
+
+# contar NAs/vazios nas variáveis
+sapply(df[cols_cat], function(x) sum(is.na(x) | trimws(as.character(x)) == ""))
+
+# contar NAs e ver valores de cylinders
+sum(is.na(df$cylinders))
+table(df$cylinders, useNA = "ifany")
+
+for (col in cols_cat) {
+  print(table(df[[col]], useNA = "ifany"))
+}
+
+# cylinders: mediana por marca e modelo, depois mediana global
+med_mod <- tapply(df$cylinders, paste(df$manufacturer, df$model), median, na.rm = TRUE)
+df$cylinders[is.na(df$cylinders)] <- med_mod[paste(df$manufacturer, df$model)][is.na(df$cylinders)]
+df$cylinders[is.na(df$cylinders)] <- median(df$cylinders, na.rm = TRUE)
+
+#moda
+moda <- function(x) {
+  x <- x[!is.na(x) & x != ""]
+  names(which.max(table(x)))
+}
+
+#Coloca "unknown ou moda
+for (col in cols_cat) {
+  x <- trimws(as.character(df[[col]]))
+  miss <- is.na(x) | x == ""
+  fill <- if (col %in% c("condition", "title_status")) "unknown" else moda(x)
+  x[miss] <- fill
+  df[[col]] <- x
+}
+
+#confirmar se funcionou
+colSums(is.na(df[c("cylinders", cols_cat)]))
+
+nrow(df)

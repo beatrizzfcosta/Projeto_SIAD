@@ -99,3 +99,29 @@ totalizando, foram removidos 6195 registos na filtragem do year e odometer
 - Criação da varíável de idade do carro 
 
 Criada a car_age através do ano máximo menos o ano do carro
+
+- tratar das variáveis condition, cylinders, fuel, transmission, title_status
+
+Análise:
+
+excellent      fair      good  like new       new   salvage      <NA> 
+    73902      6059     48926     18641      1854       751    124708 
+
+  diesel electric      gas   hybrid    other     <NA> 
+   23236     3936   234464     6755     5468      982 
+
+automatic    manual     other      <NA> 
+   250959     17311      5522      1049 
+
+     clean       lien    missing parts only    rebuilt    salvage 
+    254487        730        433        101       9281       3813 
+      <NA> 
+      5996 
+      
+- cylinders (numérico, 3-12): 77.321 NAs (~28,1%) imputados pela mediana por manufacturer + model (fallback: mediana global) para preservar dados sem enviesar.
+- condition: 124.708 NAs (~45,4%) -> "unknown" (evita enviesar com a moda ou perder quase metade das linhas).
+- fuel: 982 NAs (~0,36%) -> moda ("gas"), peso residual.
+- transmission: 1.049 NAs (~0,38%) -> moda ("automatic"), peso residual.
+- title_status: 5.996 NAs (~2,18%) -> "unknown" (evita assumir "clean" em estados com impacto no preço, como "salvage"/"rebuilt").
+      
+Em suma, nesta secção os NAs foram mantidos/tratados em vez de remover linhas para não perder dados potencialmente relevantes para a análise e modelação.
