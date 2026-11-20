@@ -35,10 +35,39 @@ sum(df$price > 250000, na.rm = TRUE)
 # valor total linhas antes de filtrar o price
 n_antes_price <- nrow(df)
 
-#filtragem de price (500 a 100000)
+# filtragem de price (500 a 100000)
 df <- df[df$price >= 500 & df$price <= 100000, ]
 
-#quantas linhas foram removidas e como ficou a distribuição
+# quantas linhas foram removidas e como ficou a distribuição
 n_antes_price - nrow(df)
 nrow(df)
 summary(df$price)
+
+#4. A análise e filtragem de year e odometer para tratar outliers
+
+# year análise
+summary(df$year)
+quantile(df$year, probs = c(0, 0.005, 0.01, 0.05, 0.95, 0.99, 1), na.rm = TRUE)
+sum(is.na(df$year))
+
+sum(is.na(df$year) | df$year < 1950 | df$year > 2026)
+
+# odometer análise
+summary(df$odometer)
+quantile(df$odometer, probs = c(0, 0.005, 0.01, 0.05, 0.95, 0.99, 0.995, 1), na.rm = TRUE)
+sum(df$odometer < 0, na.rm = TRUE)
+sum(df$odometer == 0, na.rm = TRUE)
+sum(df$odometer > 300000, na.rm = TRUE)
+sum(df$odometer > 500000, na.rm = TRUE)
+
+# filtragem year e odometer
+n_antes_yo <- nrow(df)
+
+# aplica a filtragem de acordo com os percentis
+df <- df[!is.na(df$year) & df$year >= 1950 & df$year <= 2026 & !is.na(df$odometer) & df$odometer >= 1 & df$odometer <= 350000, ]
+
+# quantas linhas foram removidas e como ficou a distribuição
+n_antes_yo - nrow(df)
+nrow(df)
+summary(df$year)
+summary(df$odometer)

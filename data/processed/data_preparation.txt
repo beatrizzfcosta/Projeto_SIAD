@@ -59,3 +59,38 @@ Após a limpeza de outlier, a distribuição ficou assim:
     500    6995   12995   17568   22980  100000 
     
 Estes valores são muito mais realistas de acordo com o mercado automóvel.
+
+
+- Análise year e odometer
+
+**Year**
+
+*Distribuição inicial e quartis*
+
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
+   1900    2010    2015    2013    2019    2027      15 
+   
+  0% 0.5%   1%   5%  95%  99% 100% 
+  1900 1954 1962 1995 2024 2026 2027 
+  
+* 1950 <= year <= 2026
+
+1396 valores inválidos de year (abaixo de veículos históricos extremos anteriores a 1950, NAs e anos futuros)
+
+**Odometer**
+
+*Distribuição inicial e quartis*
+
+    Min.  1st Qu.   Median     Mean  3rd Qu.     Max.      NAs 
+       1    70000   109112   115716   148794 10000000     3640
+       
+        0%       0.5%         1%         5%        95%        99% 
+       1.0       10.0      111.0    14211.0   217726.5   295000.0 
+     99.5%       100% 
+  347130.0 10000000.0 
+  
+* 1 <= odometer <= 350000
+
+3640 NAs removidos, 1159 registos de outliers extremos acima de 350000 milhas
+
+totalizando, foram removidos 6195 registos na filtragem do year e odometer
