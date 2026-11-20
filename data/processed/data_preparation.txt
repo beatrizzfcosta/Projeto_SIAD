@@ -1,0 +1,34 @@
+- Remoção de Colunas sem valor preditivo (URL, image_url, region_url)
+
+Foram removidas das 41 colunas 17:
+
+*Valores Null*
+size: 100% de valores em falta
+county: 100% de valores em falta
+other_attributes: 98,7% de valores em falta e apenas 1 valor único nos registos preenchidos (sem capacidade discriminatória)
+monthly payment: 97,9% de valores em falta e 464 valores distintos (sem uso direto)
+
+*Identificadores únicos e URLs*
+id: identificador único do registo, sem relação com as características ou o valor do veículo
+url: ligação do anúncio, sem utilidade
+region_url: webpage, sem utilidade
+image_url: webpage da imagem, sem utilidade
+image_urls: webpage de imagens do anúncio, sem utilidade
+
+*Variáveis geográficas redundantes*
+lat e long: coordenadas para o tratamento espacial específico, sem utilidade
+address_street: 47% em falta, 11004 valores distintos, gerando grande cardinalidade sem ganho preditivo
+address_city: 14471 NAs, 6953 cidades distintas
+address_state: 14471 NAs, 57 únicos
+address_postal_code: 14543 únicos e 14471 NAs
+
+*Livre e dados temporais secundários*
+description: campo livre extenso 
+updated_date: 60,8% dos valores em falta (179711 NAs)
+
+
+
+
+
+
+
