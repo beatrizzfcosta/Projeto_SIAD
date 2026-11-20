@@ -160,3 +160,6 @@ df$model <- m
 length(unique(df$model))
 head(sort(table(df$model), decreasing = TRUE), 15)
 nrow(df)
+
+# guardar o que foi feito até agora
+saveRDS(df, "data/processed/vehicles_clean.rds")
