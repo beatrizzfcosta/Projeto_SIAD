@@ -122,3 +122,41 @@ for (col in cols_cat) {
 colSums(is.na(df[c("cylinders", cols_cat)]))
 
 nrow(df)
+
+#7. Tratamento do Model(reduzir cardinalidade, agrupando modelos raros e normalizando o texto)
+
+# analisar valores vazios
+sum(is.na(df$model) | trimws(as.character(df$model)) == "")
+
+# total modelos unicos
+x_raw <- trimws(as.character(df$model))
+x_norm <- tolower(gsub("[[:space:]]+", " ", x_raw))
+
+length(unique(x_raw[!is.na(x_raw) & x_raw != ""]))
+# mostrar a mudança com a normalização
+length(unique(x_norm[!is.na(x_norm) & x_norm != ""]))
+
+# modelos mais frequentes
+head(sort(table(x_norm[x_norm != ""]), decreasing = TRUE), 20)
+
+tab_model <- table(x_norm[!is.na(x_norm) & x_norm != ""])
+sum(tab_model <= 5)
+sum(tab_model <= 10)
+
+# apagar linha quando model é NA/vazio
+df <- df[!is.na(df$model) & trimws(as.character(df$model)) != "", ]
+
+# normalização já sem NAs/vazios
+m <- tolower(gsub("[[:space:]]+", " ", trimws(as.character(df$model))))
+
+# agrupar modelos raros em other
+cont <- table(m)
+raros <- names(cont[cont < 50])
+m[m %in% raros] <- "other"
+
+df$model <- m
+
+# resultado final
+length(unique(df$model))
+head(sort(table(df$model), decreasing = TRUE), 15)
+nrow(df)

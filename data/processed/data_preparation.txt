@@ -125,3 +125,8 @@ automatic    manual     other      <NA>
 - title_status: 5.996 NAs (~2,18%) -> "unknown" (evita assumir "clean" em estados com impacto no preço, como "salvage"/"rebuilt").
       
 Em suma, nesta secção os NAs foram mantidos/tratados em vez de remover linhas para não perder dados potencialmente relevantes para a análise e modelação.
+
+- Análise do model
+
+Removidas 2.951 linhas com model em falta/vazio (~1,07% do dataset), ficando 271.890 registos.
+Normalização de texto em model (trim, minúsculas e espaços) e agrupamento de categorias com menos de 50 ocorrências em "other", reduzindo os modelos de 25.253 para 822 categorias.
