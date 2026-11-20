@@ -94,3 +94,8 @@ Estes valores são muito mais realistas de acordo com o mercado automóvel.
 3640 NAs removidos, 1159 registos de outliers extremos acima de 350000 milhas
 
 totalizando, foram removidos 6195 registos na filtragem do year e odometer
+
+
+- Criação da varíável de idade do carro 
+
+Criada a car_age através do ano máximo menos o ano do carro

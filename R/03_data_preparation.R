@@ -71,3 +71,9 @@ n_antes_yo - nrow(df)
 nrow(df)
 summary(df$year)
 summary(df$odometer)
+
+#5. Criação da variável "car_age"
+
+names(df)
+df$car_age <- max(df$year) - df$year
+summary(df$car_age)
