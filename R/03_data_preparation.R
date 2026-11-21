@@ -1,5 +1,12 @@
 # data preparation 
 
+# pacotes usados na aula para imputação
+# (o install.packages só se corre uma vez; depois comenta)
+#install.packages("rminer")
+#install.packages("kknn")
+library(rminer)
+library(kknn)
+
 #1. Carregar os dados brutos
 csv_file <- "data/raw/vehicles.csv"
 df <- read.csv(csv_file, na.strings = c("", "NA"))
@@ -160,6 +167,233 @@ df$model <- m
 length(unique(df$model))
 head(sort(table(df$model), decreasing = TRUE), 15)
 nrow(df)
+
+#8. Tratar VIN (o mesmo carro anunciado várias vezes)
+
+# VIN inválidos passam a NA
+# Um VIN verdadeiro tem 17 caracteres. Os que têm outro tamanho ou são só zeros não identificam nenhum carro.
+vin_invalido <- !is.na(df$VIN) & (nchar(df$VIN) != 17 | df$VIN == "00000000000000000")
+
+sum(vin_invalido)              # quantos VIN inválidos
+df$VIN[vin_invalido] <- NA
+
+# Converter posting_date de texto para data/hora
+# (formato original: "2026-11-02T19:24:16-0800")
+df$posting_date <- as.POSIXct(df$posting_date, format = "%Y-%m-%dT%H:%M:%S%z")
+
+sum(is.na(df$posting_date))    # confirmar que nenhuma data falhou (deve dar 0)
+
+# Ordenar do anúncio mais recente para o mais antigo
+df <- df[order(df$posting_date, decreasing = TRUE), ]
+
+# Analisar os VIN repetidos: mudaram de preço ou não?
+
+# ficar só com as linhas cujo VIN aparece mais de uma vez
+vin_rep <- df$VIN[!is.na(df$VIN) & duplicated(df$VIN)]
+dados_rep <- df[!is.na(df$VIN) & df$VIN %in% vin_rep, ]
+
+# separar os preços por VIN (uma lista: cada VIN com os seus preços)
+precos_por_vin <- split(dados_rep$price, dados_rep$VIN)
+
+# quantos VIN diferentes estão repetidos
+length(precos_por_vin)
+
+# o preço mudou? (mais de um preço diferente para o mesmo VIN)
+mudou <- sapply(precos_por_vin, function(p) length(unique(p)) > 1)
+sum(mudou)                              # nº de VIN com mudança de preço
+round(mean(mudou) * 100, 1)             # % de VIN com mudança de preço
+
+# subiu ou desceu? Compara o preço mais recente com o mais antigo
+# (p[1] é o mais recente, p[length(p)] é o mais antigo)
+diferenca <- sapply(precos_por_vin, function(p) p[1] - p[length(p)])
+
+sum(diferenca < 0)                      # preço desceu
+sum(diferenca > 0)                      # preço subiu
+summary(diferenca[diferenca != 0])      # quanto mudou (em $)
+
+# Marcar os repetidos
+# duplicated() dá TRUE quando o VIN já apareceu numa linha anterior.
+# Como está ordenado, a 1ª vez que cada VIN aparece é o anúncio
+# mais recente, e esse fica.
+# Os VIN que são NA não contam como repetidos.
+repetido <- !is.na(df$VIN) & duplicated(df$VIN)
+
+sum(repetido)                  # quantos anúncios repetidos
+
+# Remover os repetidos e registar quantas linhas saíram
+n_antes_vin <- nrow(df)
+
+df <- df[!repetido, ]
+
+n_antes_vin - nrow(df)         # linhas removidas (deve ser igual a sum(repetido))
+nrow(df)                       # linhas que ficaram
+
+dim(df)
+
+#9. Tratar Missings de type, drive, manufacturer, paint_color
+# NAs no momento da imputação (quantidade e percentagem)
+n_na   <- colSums(is.na(df[c("type", "drive", "paint_color", "manufacturer")]))
+pct_na <- round(n_na / nrow(df) * 100, 1)
+data.frame(n_na, pct_na)
+
+# carros sem manufacturer: que modelo têm?
+sem_marca <- df[is.na(df$manufacturer), ]
+nrow(sem_marca)                                       # quantos são
+sum(sem_marca$model == "other")                       # quantos têm model "other"
+head(sort(table(sem_marca$model), decreasing = TRUE), 12)   # modelos mais comuns
+
+# manufacturer: valor fixo "unknown" (como condition e title_status no passo 6)
+# É tratado primeiro porque é usado no hot deck para comparar carros
+df <- imputation("value", df, "manufacturer", Value = "unknown")
+
+# colunas usadas pelo hot deck para medir se dois carros são parecidos
+# (o price fica de fora porque é a variável que vamos prever)
+cols_parecido <- c("manufacturer", "model", "year", "odometer",
+                   "cylinders", "fuel", "transmission")
+
+# type: cada NA recebe o type do carro mais parecido (hot deck, 1 vizinho)
+temp <- df[, c("type", cols_parecido)]
+for (col in c("type", "manufacturer", "model", "fuel", "transmission")) {
+  temp[[col]] <- as.factor(temp[[col]])     # o hot deck precisa de factors
+}
+temp <- imputation("hotdeck", temp, "type", Value = 1)
+df$type <- as.character(temp$type)
+
+# drive: mesma lógica do type
+temp <- df[, c("drive", cols_parecido)]
+for (col in c("drive", "manufacturer", "model", "fuel", "transmission")) {
+  temp[[col]] <- as.factor(temp[[col]])
+}
+temp <- imputation("hotdeck", temp, "drive", Value = 1)
+df$drive <- as.character(temp$drive)
+
+# paint_color: a cor não se deduz das outras colunas -> valor fixo "unknown"
+df <- imputation("value", df, "paint_color", Value = "unknown")
+
+# confirmar que já não há NAs (deve dar 0 nas três)
+colSums(is.na(df[c("type", "drive", "paint_color")]))
+
+# ver como ficaram as categorias
+table(df$type)
+table(df$drive)
+table(df$paint_color)
+table(df$manufacturer)
+
+#10. Localização: region e state
+
+# quantos carros há em cada region
+carros_por_region <- table(df$region)
+summary(as.numeric(carros_por_region))
+
+# quantas regions têm menos de 100 carros
+sum(carros_por_region < 100)
+
+# preço mediano por estado 
+preco_por_state <- tapply(df$price, df$state, median)
+preco_por_state <- preco_por_state[order(preco_por_state)]
+# gráfico de barras
+barplot(
+  preco_por_state,
+  main = "Preço mediano por estado",
+  ylab = "Preço mediano ($)",
+  col = "steelblue",
+  border = "white",
+  las = 2
+)
+
+# quantos carros há em cada estado
+sort(table(df$state))
+
+# region: demasiadas classes com poucos carros -> remover
+df$region <- NULL
+
+colSums(is.na(df))
+
+#11. Seleção de atributos
+
+# VIN: já foi usado para remover repetidos, agora é só um identificador
+length(unique(df$VIN))
+
+# title: texto livre do anúncio (ex.: "2022 Ford Explorer ST")
+length(unique(df$title))
+head(df$title, 5)
+
+# address_country: quase tudo igual?
+table(df$address_country, useNA = "ifany")
+
+# posting_date: que período cobre?
+range(df$posting_date)
+
+# year e car_age: dizem a mesma coisa?
+head(df[, c("year", "car_age")], 5)
+
+# Decisão: remover colunas que não ajudam a prever o preço
+# VIN: identificador (já usado para remover repetidos)
+# title: texto quase único que repete year, manufacturer e model
+# address_country: quase sempre "US"
+# posting_date: período de apenas ~1 mês
+# year: informação igual à de car_age (car_age = 2026 - year)
+df$VIN             <- NULL
+df$title           <- NULL
+df$address_country <- NULL
+df$posting_date    <- NULL
+df$year            <- NULL
+
+# confirmar
+dim(df) # 193375     19
+colSums(is.na(df))    # agora deve dar 0 em todas
+
+# Rever as restantes colunas: têm relação com o preço?
+
+# seller_type: dealer (stand) ou owner (particular)
+table(df$seller_type)
+tapply(df$price, df$seller_type, median)
+boxplot(df$price ~ df$seller_type, main = "Preço por tipo de vendedor",
+        xlab = "", ylab = "Preço ($)", col = "lightblue")
+
+# delivery_available: 1 = faz entrega, 0 = não faz
+table(df$delivery_available)
+tapply(df$price, df$delivery_available, median)
+
+# odometer_broken: 1 = conta-quilómetros avariado
+table(df$odometer_broken)
+tapply(df$price, df$odometer_broken, median)
+
+# odometer_rolled_over: 1 = conta-quilómetros "deu a volta"
+table(df$odometer_rolled_over)
+tapply(df$price, df$odometer_rolled_over, median)
+
+# image_count: número de fotos no anúncio (numérica)
+summary(df$image_count)
+cor(df$image_count, df$price)      # correlação de Pearson (Aula 3-1)
+preco_por_fotos <- tapply(df$price, df$image_count, median)
+barplot(preco_por_fotos, main = "Preço mediano por nº de fotos",
+        xlab = "Nº de fotos", ylab = "Preço mediano ($)",
+        col = "steelblue", border = "white")
+
+#12. Converter os tipos das colunas
+
+# tipo de cada coluna antes da conversão
+sapply(df, class)
+
+# colunas de texto que são categorias -> factor
+cols_factor <- c("manufacturer", "model", "condition", "fuel", "title_status",
+                 "transmission", "drive", "type", "paint_color", "state",
+                 "seller_type")
+
+# colunas 0/1 (sim/não) -> factor
+cols_binarias <- c("delivery_available", "odometer_broken", "odometer_rolled_over")
+
+# converter todas (for sobre as colunas, como na aula)
+for (col in c(cols_factor, cols_binarias)) {
+  df[[col]] <- as.factor(df[[col]])
+}
+
+# tipo de cada coluna depois da conversão
+sapply(df, class)
+
+# quantas categorias tem cada factor
+sapply(df[c(cols_factor, cols_binarias)], nlevels)
 
 # guardar o que foi feito até agora
 saveRDS(df, "data/processed/vehicles_clean.rds")

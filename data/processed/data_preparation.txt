@@ -130,3 +130,251 @@ Em suma, nesta secção os NAs foram mantidos/tratados em vez de remover linhas 
 
 Removidas 2.951 linhas com model em falta/vazio (~1,07% do dataset), ficando 271.890 registos.
 Normalização de texto em model (trim, minúsculas e espaços) e agrupamento de categorias com menos de 50 ocorrências em "other", reduzindo os modelos de 25.253 para 822 categorias.
+
+- Tratamento do VIN (anúncios repetidos do mesmo veículo)
+
+O VIN (Vehicle Identification Number) identifica cada veículo de forma única. Como os id dos anúncios são todos diferentes, um VIN repetido indica que o mesmo veículo foi anunciado mais do que uma vez.
+
+*VIN inválidos*
+
+Um VIN válido tem sempre 17 caracteres. Foram identificados 1.595 VIN inválidos (com outro tamanho ou compostos apenas por zeros), que passaram a NA por não identificarem nenhum veículo.
+Os registos sem VIN foram mantidos, uma vez que não é possível determinar se são repetidos.
+
+*Conversão de posting_date*
+
+A variável posting_date foi convertida de texto para data/hora (POSIXct), sem nenhuma falha na conversão (0 NAs). Esta conversão permite ordenar os anúncios do mais recente para o mais antigo.
+
+*Veículos anunciados várias vezes*
+
+Foram identificados 27.746 veículos com mais do que um anúncio.
+
+Destes, 4.382 (15,8%) mudaram de preço entre anúncios. Comparando o anúncio mais antigo com o mais recente:
+- o preço desceu em 3.528 veículos;
+- o preço subiu em 565 veículos.
+
+Diferença de preço (anúncio mais recente - anúncio mais antigo), considerando apenas os veículos cujo preço mudou:
+
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+ -90000   -1000    -600    -764    -200   62900 
+
+A maioria das alterações corresponde a descidas de preço, com uma mediana de -$600.
+
+*Decisão*
+
+Para cada VIN foi mantido apenas o anúncio mais recente, por refletir o preço atual do veículo e evitar que o mesmo carro seja contabilizado várias vezes na análise.
+Foram removidos 78.515 registos repetidos, ficando o dataset com 193.375 registos e 25 colunas.
+
+
+- Tratamento dos valores em falta de manufacturer, type, drive e paint_color
+
+A variável size já tinha sido removida na seleção inicial de colunas, por ter 100% de valores em falta.
+
+*Valores em falta antes da imputação*
+
+              n_na pct_na
+type         11346    5.9
+drive        47320   24.5
+paint_color  48410   25.0
+manufacturer  7773    4.0
+
+Optou-se por imputar em vez de remover registos, uma vez que drive e paint_color têm cerca de um quarto dos valores em falta e a sua remoção implicaria uma perda significativa de dados.
+
+*manufacturer*
+
+Dos 7.773 veículos sem manufacturer, 6.343 (82%) têm model = "other" (modelos raros agrupados no tratamento do model). Nestes casos, o modelo não dá nenhuma pista sobre a marca.
+Nos restantes, a marca aparece escrita no próprio model, mas trata-se de marcas que não existem na lista de manufacturer. Modelos mais comuns:
+
+                      other         freightliner m2 106
+                       6343                         115
+                  hummer h2                   isuzu npr
+                         84                          81
+                 polestar 2             maserati ghibli
+                         78                          77
+        international mv607         all makes an models
+                         67                          63
+international durastar 4300             freightliner m2
+                         63                          62
+                   scion xb                isuzu npr hd
+                         61                          56
+
+Por isso, não foi usada imputação por hot deck: na maioria dos casos a marca seria escolhida praticamente ao acaso (apenas com base em ano, quilometragem, cilindros, combustível e transmissão) e, nos restantes, o hot deck só poderia atribuir marcas já existentes (por exemplo, um Hummer poderia ficar como outra marca), introduzindo valores errados.
+Os valores em falta foram substituídos pelo valor fixo "unknown", tal como em condition e title_status. O manufacturer foi tratado antes de type e drive, por ser uma das variáveis usadas no hot deck para medir a semelhança entre veículos.
+
+*Métodos utilizados*
+
+- manufacturer: valor fixo "unknown" (ver acima).
+- type e drive: imputação por hot deck (pacote rminer), em que cada valor em falta é substituído pelo valor do veículo mais semelhante (1 vizinho). A semelhança foi medida com base em manufacturer, model, year, odometer, cylinders, fuel e transmission. O price não foi usado, por ser a variável a prever.
+- paint_color: imputação por valor fixo "unknown", uma vez que a cor do veículo não pode ser deduzida a partir das restantes características.
+
+*Resultado*
+
+Após a imputação, as quatro variáveis ficaram sem valores em falta (0 NAs).
+
+type:
+        bus convertible       coupe   hatchback    mini-van     offroad       other
+        471        5632        8912        7814        5902         357        6785
+     pickup       sedan         SUV       truck         van       wagon
+      28109       42617       63342       12264        7240        3930
+
+drive:
+  4wd   fwd   rwd
+89058 64793 39524
+
+paint_color:
+  black    blue   brown  custom   green    grey  orange  purple     red  silver unknown   white  yellow 
+  26573   14462    3102    6723    3542   16491     937     391   12897   18615   48410   40024    1208 
+
+
+- Localização: region e state
+
+*region*
+
+Número de veículos por region (400 regions):
+
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+    1.0    30.0   104.0   483.4   389.5 10772.0 
+
+198 das 400 regions têm menos de 100 veículos e existem regions com apenas 1 veículo. Com tão poucos registos por categoria, a variável não permite ao modelo aprender padrões fiáveis (problema de "demasiadas classes"). Por isso, a region foi removida.
+
+*state*
+
+O gráfico de barras do preço mediano por estado mostra diferenças claras entre estados, de aproximadamente $5.000 (de) a $20.000 (ak). O preço sobe de forma gradual, sem grupos geográficos bem definidos: entre os estados mais caros encontram-se estados de diferentes partes do país (por exemplo ne, nd, wa e ak).
+
+Todos os estados têm pelo menos 116 veículos (wy é o que tem menos), incluindo os extremos do gráfico (de: 140; ak: 1.084), pelo que as medianas por estado são fiáveis. Os dados estão concentrados em alguns estados, com destaque para ca (38.247 veículos).
+
+*Decisão*
+
+- region: removida (demasiadas classes com poucos veículos).
+- state: mantida, por mostrar diferenças de preço e ter um número suficiente de veículos em cada categoria.
+- Não foram criadas zonas, uma vez que os preços não se agrupam por região geográfica e o agrupamento juntaria estados com preços bastante diferentes.
+
+
+- Seleção de atributos
+
+Foram analisadas as colunas que poderiam não contribuir para prever o price.
+
+*VIN*
+
+Identificador do veículo, com 82.453 valores diferentes (incluindo NA) e 110.923 registos sem VIN. Depois de ter sido usado para remover os anúncios repetidos, deixa de ter utilidade: é um código diferente para cada veículo e não traz informação sobre o preço. Removido.
+
+*title*
+
+Texto livre do anúncio, com 146.530 valores diferentes em 193.375 registos. Exemplos:
+
+[1] "2015 GMC Terrain SLT Awd"                              
+[2] "2010 GMC Yukon Denali 6.2 AWD"                         
+[3] "2003 Ford F-350 F350 F 350 XL | XLT | LARIAT"          
+[4] "2016 CHEVROLET EQUINOX LT AWD"                         
+[5] "2007 Nissan Frontier 4x4 V6 – 159K Miles – Clean Title"
+
+Quase todos os valores são diferentes e o texto repete informação que já existe noutras colunas (year, manufacturer e model). Removido.
+
+*address_country*
+
+    CA     US   <NA> 
+    55 189702   3618 
+
+A variável é praticamente constante (quase todos os registos são "US"), pelo que não permite distinguir veículos. Removida.
+
+*posting_date*
+
+Os anúncios cobrem apenas o período de 30/09/2026 a 03/11/2026 (cerca de um mês). Com um período tão curto, não faz sentido derivar atributos como o mês ou a estação do ano, e a data não tem relação com o preço do veículo. Depois de ter sido usada para ordenar os anúncios no tratamento do VIN, foi removida.
+
+*year e car_age*
+
+       year car_age
+283871 2015      11
+279763 2010      16
+266651 2003      23
+
+car_age é calculada diretamente a partir de year (car_age = ano máximo - year), pelo que as duas variáveis contêm exatamente a mesma informação. Manter as duas seria redundante. Optou-se por manter car_age e remover year, uma vez que a idade do veículo é mais fácil de interpretar do que o ano (por exemplo, "11 anos" em vez de "2015").
+
+Após a seleção de atributos, o dataset ficou com 193.375 registos e 19 colunas, sem valores em falta em nenhuma coluna.
+
+
+- Análise das restantes variáveis (relação com o price)
+
+Para as variáveis ainda não analisadas, verificou-se a distribuição dos valores (table) e o preço mediano em cada grupo (tapply). Para a variável numérica image_count usou-se também a correlação de Pearson.
+
+*seller_type*
+
+dealer  owner 
+122529  70846 
+
+Preço mediano:
+dealer  owner 
+ 13245   7500 
+
+Os veículos vendidos por stands (dealer) têm um preço mediano bastante superior ao dos vendidos por particulares (owner), o que também se observa no boxplot do preço por tipo de vendedor. Mantida.
+
+*delivery_available*
+
+     0      1 
+181771  11604 
+
+Preço mediano:
+    0     1 
+10950 13000 
+
+Apenas 11.604 veículos têm entrega disponível, mas estes apresentam um preço mediano mais elevado. Mantida.
+
+*odometer_broken*
+
+     0      1 
+191767   1608 
+
+Preço mediano:
+    0     1 
+10995  5800 
+
+Apenas 1.608 veículos têm o conta-quilómetros avariado, mas o seu preço mediano é bastante inferior. Faz sentido, uma vez que nestes casos não é possível saber a quilometragem real do veículo. Mantida.
+
+*odometer_rolled_over*
+
+     0      1 
+191521   1854 
+
+Preço mediano:
+    0     1 
+10995  8500 
+
+Os 1.854 veículos em que o conta-quilómetros "deu a volta" têm um preço mediano inferior, uma vez que a quilometragem real é superior à indicada. Mantida.
+
+*image_count*
+
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+   0.00   10.00   17.00   15.78   23.00   24.00 
+
+Correlação de Pearson com o price: 0.2548919
+
+A correlação é positiva mas fraca: anúncios com mais fotos tendem a ter preços mais elevados, mas sem uma relação forte. O gráfico de barras do preço mediano por número de fotos mostra a mesma tendência, com o preço mediano a subir à medida que aumenta o número de fotos. Mantida.
+
+*Decisão*
+
+As cinco variáveis mostram diferenças no preço e foram todas mantidas.
+
+
+- Conversão dos tipos das colunas
+
+As colunas categóricas (texto) e as colunas binárias (0/1) foram convertidas para factor com as.factor, para serem tratadas como categorias na fase de modelação.
+
+*Colunas categóricas convertidas para factor:* manufacturer, model, condition, fuel, title_status, transmission, drive, type, paint_color, state e seller_type.
+
+*Colunas binárias (0/1) convertidas para factor:* delivery_available, odometer_broken e odometer_rolled_over. Optou-se por factor em vez de logical para manter a coerência com as restantes variáveis categóricas.
+
+*Colunas mantidas como numéricas:* price (variável a prever), odometer, car_age, image_count e cylinders (quantidades em que faz sentido a ordem e o cálculo).
+
+A variável condition não foi tratada como ordenada: apesar de os valores fair, good, excellent, like new e new terem uma ordem, também inclui salvage e unknown, que não encaixam nessa escala.
+
+Número de categorias de cada factor:
+
+        manufacturer                model            condition                 fuel 
+                  43                  822                    7                    5 
+        title_status         transmission                drive                 type 
+                   7                    3                    3                   13 
+         paint_color                state          seller_type   delivery_available 
+                  13                   51                    2                    2 
+     odometer_broken odometer_rolled_over 
+                   2                    2 
+
+O dataset final da preparação foi guardado em data/processed/vehicles_clean.rds, com 193.375 registos e 19 colunas.
