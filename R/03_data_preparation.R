@@ -1,7 +1,6 @@
 # data preparation 
 
 # pacotes usados na aula para imputação
-# (o install.packages só se corre uma vez; depois comenta)
 #install.packages("rminer")
 #install.packages("kknn")
 library(rminer)
@@ -79,6 +78,12 @@ nrow(df)
 summary(df$year)
 summary(df$odometer)
 
+# boxplot após limpeza odometer
+boxplot(df$odometer,
+        main = "Distribuição do odometer após limpeza",
+        ylab = "Quilometragem / milhas",
+        col = "lightblue")
+
 #5. Criação da variável "car_age"
 
 names(df)
@@ -91,13 +96,28 @@ cols_cat <- c("condition", "fuel", "transmission", "title_status")
 
 # coloca o cylinders formatado de forma correta
 df$cylinders_num <- as.numeric(sub("^\\s*([0-9]+).*", "\\1", trimws(as.character(df$cylinders))))
-df$cylinders <- df$cylinders_num
+
+# cylinders: mediana por marca e modelo, depois imputation com mediana global
+mediana_marca_modelo <- tapply(df$cylinders_num, paste(df$manufacturer, df$model), median, na.rm = TRUE)
+na_cyl <- which(is.na(df$cylinders_num))
+df$cylinders_num[na_cyl] <- mediana_marca_modelo[paste(df$manufacturer[na_cyl], df$model[na_cyl])]
+
+mediana_cylinders <- median(df$cylinders_num[!is.na(df$cylinders_num)])
+df <- imputation("value", df, "cylinders_num", Value = mediana_cylinders)
+
+# passa o resultado para df$cylinders e remove a coluna auxiliar
+df$cylinders <- round(df$cylinders_num)
 df$cylinders_num <- NULL
 
-# contar NAs/vazios nas variáveis
-sapply(df[cols_cat], function(x) sum(is.na(x) | trimws(as.character(x)) == ""))
+# normaliza vazios para NA e converte categóricas para factor
+for (col in cols_cat) {
+  x <- trimws(as.character(df[[col]]))
+  x[x == ""] <- NA
+  df[[col]] <- as.factor(x)
+}
 
-# contar NAs e ver valores de cylinders
+# contar NAs/vazios nas variáveis
+sapply(df[cols_cat], function(x) sum(is.na(x)))
 sum(is.na(df$cylinders))
 table(df$cylinders, useNA = "ifany")
 
@@ -105,28 +125,30 @@ for (col in cols_cat) {
   print(table(df[[col]], useNA = "ifany"))
 }
 
-# cylinders: mediana por marca e modelo, depois mediana global
-med_mod <- tapply(df$cylinders, paste(df$manufacturer, df$model), median, na.rm = TRUE)
-df$cylinders[is.na(df$cylinders)] <- med_mod[paste(df$manufacturer, df$model)][is.na(df$cylinders)]
-df$cylinders[is.na(df$cylinders)] <- median(df$cylinders, na.rm = TRUE)
+# condition e title_status "unknown" antes do imputation
+levels(df$condition) <- c(levels(df$condition), "unknown")
+df <- imputation("value", df, "condition", Value = "unknown")
 
-#moda
-moda <- function(x) {
-  x <- x[!is.na(x) & x != ""]
-  names(which.max(table(x)))
-}
+levels(df$title_status) <- c(levels(df$title_status), "unknown")
+df <- imputation("value", df, "title_status", Value = "unknown")
 
-#Coloca "unknown ou moda
-for (col in cols_cat) {
-  x <- trimws(as.character(df[[col]]))
-  miss <- is.na(x) | x == ""
-  fill <- if (col %in% c("condition", "title_status")) "unknown" else moda(x)
-  x[miss] <- fill
-  df[[col]] <- x
-}
+# fuel e transmission: moda com imputation
+moda_fuel <- names(which.max(table(df$fuel)))
+df <- imputation("value", df, "fuel", Value = moda_fuel)
+
+moda_transmission <- names(which.max(table(df$transmission)))
+df <- imputation("value", df, "transmission", Value = moda_transmission)
 
 #confirmar se funcionou
 colSums(is.na(df[c("cylinders", cols_cat)]))
+
+# gráfico da distribuição de cylinders após imputação
+barplot(table(df$cylinders),
+        main = "Distribuição de cylinders após imputação",
+        xlab = "Nº de cylinders",
+        ylab = "Nº de veículos",
+        col = "steelblue",
+        border = "white")
 
 nrow(df)
 
@@ -140,6 +162,7 @@ x_raw <- trimws(as.character(df$model))
 x_norm <- tolower(gsub("[[:space:]]+", " ", x_raw))
 
 length(unique(x_raw[!is.na(x_raw) & x_raw != ""]))
+
 # mostrar a mudança com a normalização
 length(unique(x_norm[!is.na(x_norm) & x_norm != ""]))
 

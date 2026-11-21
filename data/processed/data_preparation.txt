@@ -118,7 +118,7 @@ automatic    manual     other      <NA>
       <NA> 
       5996 
       
-- cylinders (numérico, 3-12): 77.321 NAs (~28,1%) imputados pela mediana por manufacturer + model (fallback: mediana global) para preservar dados sem enviesar.
+- cylinders (numérico, 3–12): os valores em falta, incluindo registos originalmente marcados como "other" após extração do número, foram imputados pela mediana por manufacturer + model (fallback: mediana global) para preservar dados sem enviesar
 - condition: 124.708 NAs (~45,4%) -> "unknown" (evita enviesar com a moda ou perder quase metade das linhas).
 - fuel: 982 NAs (~0,36%) -> moda ("gas"), peso residual.
 - transmission: 1.049 NAs (~0,38%) -> moda ("automatic"), peso residual.
