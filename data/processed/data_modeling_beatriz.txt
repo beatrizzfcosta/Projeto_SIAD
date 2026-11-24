@@ -1,0 +1,62 @@
+- Modeling: SVM e Rede Neuronal (Beatriz)
+
+*Divisão treino/teste (holdout)*
+Método: holdout com amostragem aleatória, 2/3 treino e 1/3 teste (Aula 4-1)
+holdout(df$price, ratio = 2/3, mode = "random") com set.seed(42)
+A seed 42 é arbitrária; é fixa para a divisão ser reprodutível e igual à da Letícia (mesmos dados de treino e teste para os 4 modelos)
+Treino: 128916 linhas
+Teste: 64459 linhas
+
+
+- SVM (model = "svm")
+
+*Escolha do tamanho da amostra de treino*
+Treinar com as 128916 linhas do treino não é viável em tempo, por isso testámos amostras aleatórias do treino de tamanhos crescentes (set.seed(42) antes de cada sample).
+Cada modelo foi avaliado no conjunto de teste completo (64459 linhas).
+
+Linhas   MAE        MAPE      NMAE       Tempo de treino (elapsed)
+2000     4519.518   62.193    4.542229   1.619 s
+5000     4244.980   59.264    4.266311   8.435 s
+10000    4012.983   55.456    4.033149   40.798 s
+20000    3781.202   52.865    3.800203   176.098 s
+
+Diferença do MAE ao aumentar a amostra:
+2000 -> 5000: -274.5
+5000 -> 10000: -232.0
+10000 -> 20000: -231.8
+
+Tempo de treino:
+5000 -> 10000: de 8.435 s para 40.798 s
+10000 -> 20000: de 40.798 s para 176.098 s
+
+Decisão: amostra de 20000 linhas.
+O erro continuou a descer a cada aumento da amostra, mas o tempo de treino cresceu muito mais do que o número de linhas.
+Com 20000 linhas o treino demora cerca de 3 minutos (176.098 s). Escolhemos este tamanho como equilíbrio entre erro e tempo, tendo em conta que o k-fold (10-fold) na avaliação treina 10 modelos.
+
+Resultado do SVM (amostra de 20000): MAE = 3781.202, MAPE = 52.865, NMAE = 3.800203
+
+
+- Rede Neuronal (model = "mlp")
+
+*Primeiro teste: amostra de 2000 linhas com todas as variáveis*
+Linhas   MAE        MAPE      NMAE       Tempo de treino (elapsed)
+2000     6868.911   82.774    6.903428   143.739 s
+
+Com o mesmo número de linhas, o SVM demorou 1.619 s e a rede neuronal 143.739 s.
+
+*Número de entradas geradas pelas variáveis (cada categoria de um factor passa a ser uma coluna)*
+ncol(model.matrix(price ~ ., data = amostra)): 966
+ncol(model.matrix(price ~ . - model, data = amostra)): 145
+A variável model (822 categorias) gera 821 das 966 entradas.
+
+*Teste sem a variável model (amostra de 2000 linhas)*
+Variáveis   Entradas   MAE        MAPE      NMAE       Tempo de treino (elapsed)
+Com model   966        6868.911   82.774    6.903428   143.739 s
+Sem model   145        6575.388   83.009    6.608430   5.649 s
+
+Decisão: a rede neuronal é treinada sem a variável model.
+Sem model, o tempo de treino passou de 143.739 s para 5.649 s, o MAE desceu de 6868.911 para 6575.388 e o MAPE ficou praticamente igual (82.774 para 83.009).
+Problema de "demasiadas classes"
+
+*Escolha do tamanho da amostra de treino (sem model)*
+(por preencher: 5000, 10000, 20000)
