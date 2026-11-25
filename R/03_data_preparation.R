@@ -38,6 +38,17 @@ sum(df$price > 0 & df$price < 500, na.rm = TRUE)
 sum(df$price > 150000, na.rm = TRUE)
 sum(df$price > 250000, na.rm = TRUE)
 
+# boxplot do preço antes da filtragem (identificar outliers por visualização, Aula 3-1)
+# escala logarítmica porque há preços até 1e24; os preços 0 ficam de fora (não existe log de 0)
+# linhas vermelhas = limites escolhidos (500 e 100000)
+png("figuras/prep_boxplot_price_antes.png", width = 800, height = 600)
+boxplot(df$price[df$price > 0], log = "y",
+        main = "Preço antes da filtragem (escala logarítmica)",
+        ylab = "Preço ($)",
+        col = "lightblue")
+abline(h = c(500, 100000), col = "red", lty = 2)
+dev.off()
+
 # valor total linhas antes de filtrar o price
 n_antes_price <- nrow(df)
 
@@ -79,10 +90,12 @@ summary(df$year)
 summary(df$odometer)
 
 # boxplot após limpeza odometer
+png("figuras/prep_boxplot_odometer.png", width = 800, height = 600)
 boxplot(df$odometer,
         main = "Distribuição do odometer após limpeza",
         ylab = "Quilometragem / milhas",
         col = "lightblue")
+dev.off()
 
 #5. Criação da variável "car_age"
 
@@ -143,12 +156,14 @@ df <- imputation("value", df, "transmission", Value = moda_transmission)
 colSums(is.na(df[c("cylinders", cols_cat)]))
 
 # gráfico da distribuição de cylinders após imputação
+png("figuras/prep_cylinders.png", width = 800, height = 600)
 barplot(table(df$cylinders),
         main = "Distribuição de cylinders após imputação",
         xlab = "Nº de cylinders",
         ylab = "Nº de veículos",
         col = "steelblue",
         border = "white")
+dev.off()
 
 nrow(df)
 
@@ -279,6 +294,7 @@ temp <- df[, c("type", cols_parecido)]
 for (col in c("type", "manufacturer", "model", "fuel", "transmission")) {
   temp[[col]] <- as.factor(temp[[col]])     # o hot deck precisa de factors
 }
+set.seed(42)   # o hot deck escolhe ao acaso entre carros igualmente parecidos
 temp <- imputation("hotdeck", temp, "type", Value = 1)
 df$type <- as.character(temp$type)
 
@@ -287,6 +303,7 @@ temp <- df[, c("drive", cols_parecido)]
 for (col in c("drive", "manufacturer", "model", "fuel", "transmission")) {
   temp[[col]] <- as.factor(temp[[col]])
 }
+set.seed(42)
 temp <- imputation("hotdeck", temp, "drive", Value = 1)
 df$drive <- as.character(temp$drive)
 
@@ -315,6 +332,7 @@ sum(carros_por_region < 100)
 preco_por_state <- tapply(df$price, df$state, median)
 preco_por_state <- preco_por_state[order(preco_por_state)]
 # gráfico de barras
+png("figuras/prep_preco_por_estado.png", width = 1200, height = 600)
 barplot(
   preco_por_state,
   main = "Preço mediano por estado",
@@ -323,6 +341,7 @@ barplot(
   border = "white",
   las = 2
 )
+dev.off()
 
 # quantos carros há em cada estado
 sort(table(df$state))
@@ -371,8 +390,10 @@ colSums(is.na(df))    # agora deve dar 0 em todas
 # seller_type: dealer (stand) ou owner (particular)
 table(df$seller_type)
 tapply(df$price, df$seller_type, median)
+png("figuras/prep_preco_seller_type.png", width = 800, height = 600)
 boxplot(df$price ~ df$seller_type, main = "Preço por tipo de vendedor",
         xlab = "", ylab = "Preço ($)", col = "lightblue")
+dev.off()
 
 # delivery_available: 1 = faz entrega, 0 = não faz
 table(df$delivery_available)
@@ -390,9 +411,11 @@ tapply(df$price, df$odometer_rolled_over, median)
 summary(df$image_count)
 cor(df$image_count, df$price)      # correlação de Pearson (Aula 3-1)
 preco_por_fotos <- tapply(df$price, df$image_count, median)
+png("figuras/prep_preco_por_fotos.png", width = 800, height = 600)
 barplot(preco_por_fotos, main = "Preço mediano por nº de fotos",
         xlab = "Nº de fotos", ylab = "Preço mediano ($)",
         col = "steelblue", border = "white")
+dev.off()
 
 #12. Converter os tipos das colunas
 
