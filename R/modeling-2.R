@@ -1,4 +1,6 @@
 # Modeling: SVM, Rede Neuronal e Árvore de Decisão (Beatriz)
+#install.packages("rpart.plot")
+library(rpart.plot)
 library(rminer)
 library(rpart)
 
@@ -154,12 +156,6 @@ system.time(M_dt_full <- fit(price ~ ., data = treino, model = "rpart"))
 P_dt_full <- predict(M_dt_full, teste)
 mmetric(teste$price, P_dt_full, c("MAE", "MAPE", "NMAE"))
 
-# Desenhar a árvore (o modelo rpart está dentro de @object)
-png("figuras/arvore_decisao.png", width = 1600, height = 1000)
-plot(M_dt_full@object, uniform = TRUE, margin = 0.1)
-text(M_dt_full@object, cex = 0.6, pretty = 1)
-dev.off()
-
 # Importância das variáveis segundo a árvore
 round(M_dt_full@object$variable.importance, 0)
 
@@ -182,11 +178,47 @@ mmetric(teste$price, P_dt3, c("MAE", "MAPE", "NMAE"))
 
 saveRDS(P_dt3, "data/processed/pred_arvore.rds")
 
+# Desenhar a árvore (o modelo rpart está dentro de @object)
+# Versão com a árvore completa: ilegível, porque as divisões pelo model mostram centenas de nomes
+# png("figuras/arvore_decisao.png", width = 1600, height = 1000)
+# plot(M_dt_full@object, uniform = TRUE, margin = 0.1)
+# text(M_dt_full@object, cex = 0.6, pretty = 1)
+# dev.off()
+
+# Árvore só para interpretar (figura): sem model, para os rótulos serem legíveis
+M_dt_interp <- fit(price ~ . -model, data = treino, model = "rpart")
+sum(M_dt_interp@object$frame$var == "<leaf>")   # número de folhas
+
+# Versão com plot() + text(): os rótulos compridos (ex.: lista de marcas) não partem de linha e sobrepõem-se
+#png("figuras/arvore_decisao.png", width = 2400, height = 1200)
+#plot(M_dt_interp@object, uniform = TRUE, margin = 0.1)
+#text(M_dt_interp@object, cex = 0.8, pretty = 0, digits = 6)
+#dev.off()
+
+# Versão final com o pacote rpart.plot (não dado em aula; usado só para desenhar a árvore,
+# porque permite partir os rótulos compridos em várias linhas)
+# função que parte os rótulos compridos em linhas de ~40 caracteres
+quebra_linha <- function(x, labs, digits, varlen, faclen) {
+  labs <- gsub(",", ", ", labs)   # espaço depois das vírgulas, para poder partir
+  sapply(labs, function(l) paste(strwrap(l, width = 40), collapse = "\n"))
+}
+
+# faclen = 0: nomes completos das categorias; digits = -6: números sem notação científica
+png("figuras/arvore_decisao.png", width = 2400, height = 1200)
+rpart.plot(M_dt_interp@object, split.fun = quebra_linha, faclen = 0, digits = -6)
+dev.off()
+
+# Regras da árvore em texto (valores exatos de cada divisão e folha, para o relatório)
+print(M_dt_interp@object)
+
 # Gráficos dos resultados
 # Lê as previsões guardadas, sem treinar os modelos outra vez
 P_svm    <- readRDS("data/processed/pred_svm.rds")
 P_mlp    <- readRDS("data/processed/pred_mlp.rds")
 P_arvore <- readRDS("data/processed/pred_arvore.rds")
+
+# Quantas previsões são negativas (um preço negativo não faz sentido)
+sum(P_svm < 0); sum(P_mlp < 0); sum(P_arvore < 0)
 
 # Gráfico 1: MAE de cada modelo no conjunto de teste
 mae <- c(SVM            = mmetric(teste$price, P_svm,    "MAE"),

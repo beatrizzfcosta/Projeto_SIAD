@@ -3,7 +3,7 @@
 *Divisão treino/teste (holdout)*
 Método: holdout com amostragem aleatória, 2/3 treino e 1/3 teste (Aula 4-1)
 holdout(df$price, ratio = 2/3, mode = "random") com set.seed(42)
-A seed 42 é arbitrária; é fixa para a divisão ser reprodutível e igual à da Letícia (mesmos dados de treino e teste para os 4 modelos)
+A seed 42 é arbitrária; é fixa para a divisão ser reprodutível e igual à da Letícia (mesmos dados de treino e teste para todos os modelos)
 Treino: 128916 linhas
 Teste: 64459 linhas
 
@@ -15,23 +15,26 @@ Treinar com as 128916 linhas do treino não é viável em tempo, por isso testá
 Cada modelo foi avaliado no conjunto de teste completo (64459 linhas).
 
 Linhas   MAE        MAPE      NMAE       Tempo de treino (elapsed)
-2000     4519.518   62.193    4.542229   1.505 s
-5000     4244.980   59.264    4.266311   7.527 s
-10000    4012.983   55.456    4.033149   40.223 s
-20000    3781.202   52.865    3.800203   173.001 s
+2000     4519.518   62.193    4.542229   1.465 s
+5000     4244.980   59.264    4.266311   7.744 s
+10000    4012.983   55.456    4.033149   41.144 s
+20000    3781.202   52.865    3.800203   169.238 s
+40000    3587.168   50.397    3.605194   673.211 s   (bloco comentado no código por demorar muito)
 
 Diferença do MAE ao aumentar a amostra:
 2000 -> 5000: -274.5
 5000 -> 10000: -232.0
 10000 -> 20000: -231.8
+20000 -> 40000: -194.0
 
 Tempo de treino:
-5000 -> 10000: de 7.527 s para 40.223 s
-10000 -> 20000: de 40.223 s para 173.001 s
+5000 -> 10000: de 7.744 s para 41.144 s
+10000 -> 20000: de 41.144 s para 169.238 s
+20000 -> 40000: de 169.238 s para 673.211 s
 
 Decisão: amostra de 20000 linhas.
 O erro continuou a descer a cada aumento da amostra, mas o tempo de treino cresceu muito mais do que o número de linhas.
-Com 20000 linhas o treino demora cerca de 3 minutos (173.001 s). Escolhemos este tamanho como equilíbrio entre erro e tempo, tendo em conta que o k-fold (10-fold) na avaliação treina 10 modelos.
+Com 20000 linhas o treino demora cerca de 3 minutos (169.238 s); com 40000 linhas demorou 673.211 s. Escolhemos este tamanho como equilíbrio entre erro e tempo, tendo em conta que o k-fold (10-fold) na avaliação treina 10 modelos.
 
 Resultado do SVM (amostra de 20000): MAE = 3781.202, MAPE = 52.865, NMAE = 3.800203
 Previsões guardadas em data/processed/pred_svm.rds
@@ -44,10 +47,10 @@ paint_color 0.018, delivery_available 0.018, state 0.016, drive 0.010, model 0.0
 
 *Teste com menos variáveis (amostra de 20000 linhas)*
 Variáveis                                                  MAE        MAPE      NMAE       Tempo de treino (elapsed)
-Todas                                                      3781.202   52.865    3.800203   173.001 s
-car_age, cylinders, type, odometer, manufacturer, fuel     4254.928   62.746    4.276310   19.292 s
-car_age, odometer, manufacturer, type                      4949.417   66.246    4.974288   16.320 s
-car_age, odometer                                          6415.075   77.343    6.447311   7.380 s
+Todas                                                      3781.202   52.865    3.800203   169.238 s
+car_age, cylinders, type, odometer, manufacturer, fuel     4254.928   62.746    4.276310   18.591 s
+car_age, odometer, manufacturer, type                      4949.417   66.246    4.974288   16.051 s
+car_age, odometer                                          6415.075   77.343    6.447311   7.099 s
 
 Decisão: o SVM fica com todas as variáveis.
 Com só as 6 variáveis mais importantes o MAE subiu de 3781.202 para 4254.928, com 4 variáveis subiu para 4949.417 e com 2 variáveis para 6415.075.
@@ -58,9 +61,9 @@ As variáveis com menor importância, em conjunto, ajudam a baixar o erro.
 
 *Primeiro teste: amostra de 2000 linhas com todas as variáveis*
 Linhas   MAE        MAPE      NMAE       Tempo de treino (elapsed)
-2000     6868.911   82.774    6.903428   138.189 s
+2000     6868.911   82.774    6.903428   144.000 s
 
-Com o mesmo número de linhas, o SVM demorou 1.505 s e a rede neuronal 138.189 s.
+Com o mesmo número de linhas, o SVM demorou 1.465 s e a rede neuronal 144.000 s.
 
 *Número de entradas geradas pelas variáveis (cada categoria de um factor passa a ser uma coluna)*
 ncol(model.matrix(price ~ ., data = amostra)): 966
@@ -69,21 +72,21 @@ A variável model (822 categorias) gera 821 das 966 entradas.
 
 *Teste sem a variável model (amostra de 2000 linhas)*
 Variáveis   Entradas   MAE        MAPE      NMAE       Tempo de treino (elapsed)
-Com model   966        6868.911   82.774    6.903428   138.189 s
-Sem model   145        6575.388   83.009    6.608430   6.214 s
+Com model   966        6868.911   82.774    6.903428   144.000 s
+Sem model   145        6575.388   83.009    6.608430   5.596 s
 
 Decisão: a rede neuronal é treinada sem a variável model.
-Sem model, o tempo de treino passou de 138.189 s para 6.214 s, o MAE desceu de 6868.911 para 6575.388 e o MAPE ficou praticamente igual (82.774 para 83.009).
+Sem model, o tempo de treino passou de 144.000 s para 5.596 s, o MAE desceu de 6868.911 para 6575.388 e o MAPE ficou praticamente igual (82.774 para 83.009).
 Problema de "demasiadas classes" (Aula 3-1).
 
 *Escolha do tamanho da amostra de treino (sem model)*
 Linhas   MAE        MAPE      NMAE       Tempo de treino (elapsed)
-2000     6575.388   83.009    6.608430   6.214 s
-5000     5580.578   73.165    5.608621   13.855 s
-10000    4961.296   66.658    4.986227   27.237 s
-20000    4515.127   64.832    4.537816   56.641 s
-40000    4305.686   63.035    4.327322   122.540 s
-128916   4163.904   59.933    4.184828   460.392 s   (treino completo)
+2000     6575.388   83.009    6.608430   5.596 s
+5000     5580.578   73.165    5.608621   14.043 s
+10000    4961.296   66.658    4.986227   27.313 s
+20000    4515.127   64.832    4.537816   57.492 s
+40000    4305.686   63.035    4.327322   122.940 s
+128916   4163.904   59.933    4.184828   461.794 s   (treino completo)
 
 Diferença do MAE ao aumentar a amostra:
 2000 -> 5000: -994.8
@@ -93,20 +96,24 @@ Diferença do MAE ao aumentar a amostra:
 40000 -> 128916: -141.8
 
 Tempo de treino:
-10000 -> 20000: de 27.237 s para 56.641 s
-20000 -> 40000: de 56.641 s para 122.540 s
-40000 -> 128916: de 122.540 s para 460.392 s
+10000 -> 20000: de 27.313 s para 57.492 s
+20000 -> 40000: de 57.492 s para 122.940 s
+40000 -> 128916: de 122.940 s para 461.794 s
 Ao contrário do SVM, o tempo da rede neuronal (sem model) aumentou aproximadamente na mesma proporção do número de linhas.
+
+Decisão: treino completo (128916 linhas), MAE = 4163.904, MAPE = 59.933, NMAE = 4.184828.
+Como o tempo cresce na proporção das linhas, foi possível usar o treino todo (461.794 s).
+Previsões guardadas em data/processed/pred_mlp.rds
 
 
 - Árvore de Decisão (model = "rpart")
 
 *Tamanho do treino*
 Linhas de treino     MAE        MAPE      NMAE       Tempo de treino (elapsed)
-20000 (amostra)      6492.548   94.288    6.525174   0.290 s
-128916 (completo)    6214.291   91.960    6.245518   1.864 s
+20000 (amostra)      6492.548   94.288    6.525174   0.283 s
+128916 (completo)    6214.291   91.960    6.245518   2.078 s
 
-Decisão: a árvore é treinada com o treino completo (128916 linhas), porque demora menos de 2 segundos e o MAE é mais baixo.
+Decisão: a árvore é treinada com o treino completo (128916 linhas), porque demora cerca de 2 segundos (2.078 s) e o MAE é mais baixo.
 
 *Importância das variáveis segundo a árvore (treino completo, cp por omissão)*
 round(M_dt_full@object$variable.importance, 0), por ordem:
@@ -115,12 +122,47 @@ As restantes variáveis não aparecem na lista.
 
 *Tamanho da árvore (parâmetro cp)*
 cp                  Folhas   MAE        MAPE      NMAE       Tempo de treino (elapsed)
-0.01 (omissão)      13       6214.291   91.960    6.245518   1.864 s
-0.001               73       5227.086   77.648    5.253353   3.051 s
-0.0001              615      4485.470   62.161    4.508010   4.521 s
+0.01 (omissão)      13       6214.291   91.960    6.245518   2.078 s
+0.001               73       5227.086   77.648    5.253353   3.205 s
+0.0001              615      4485.470   62.161    4.508010   4.328 s
 
 Com 13 folhas a árvore só consegue prever 13 preços diferentes.
 Ao baixar o cp a árvore fica maior e o MAE desce: 13 -> 73 folhas: -987.2; 73 -> 615 folhas: -741.6.
+
+Decisão: para comparar com os outros modelos usa-se a árvore com cp = 0.0001 (615 folhas, MAE = 4485.470); previsões guardadas em data/processed/pred_arvore.rds.
+Para interpretar usa-se uma árvore pequena (cp por omissão).
+
+*Árvore para interpretação (figura figuras/arvore_decisao.png)*
+A árvore treinada com todas as variáveis não se lê, porque as divisões pelo model mostram centenas de nomes.
+Para interpretar foi treinada uma árvore sem a variável model (treino completo, cp por omissão), com 11 folhas (folhas marcadas com * no print).
+Foi desenhada com o pacote rpart.plot (não dado em aula), porque permite partir os rótulos compridos em várias linhas.
+Esta árvore serve só para interpretar; a comparação com os outros modelos usa a árvore com cp = 0.0001.
+
+Regras (print(M_dt_interp@object)), número de carros e preço médio em cada folha:
+Todos os carros (128916): 15000.04
+car_age >= 6.5 (104771): 11885.84
+  odometer >= 88376.5 (80163)
+    fuel = gas, hybrid (73996)
+      car_age >= 11.5 (47550): 7225.276        <- folha mais barata
+      car_age < 11.5 (26446): 12122.420
+    fuel = diesel, electric, other (6167): 19765.260
+  odometer < 88376.5 (24608)
+    type = hatchback, offroad, sedan, SUV, wagon (12859): 14367.350
+    type = bus, convertible, coupe, mini-van, other, pickup, truck, van (11749): 23363.490
+car_age < 6.5 (24145): 28513.300
+  cylinders < 4.5 (11087)
+    odometer >= 45982.5 (6061): 17527.610
+    odometer < 45982.5 (5026): 27498.740
+  cylinders >= 4.5 (13058)
+    odometer >= 49991.5 (7732)
+      fuel = electric, gas, hybrid, other (6654): 25781.320
+      fuel = diesel (1078): 42628.290
+    odometer < 49991.5 (5326)
+      manufacturer = acura, alfa-romeo, buick, dodge, harley-davidson, honda, hyundai, infiniti, jaguar, jeep, kia, mazda, mini, mitsubishi, nissan, pontiac, subaru, unknown, volkswagen, volvo (1563): 31996.620
+      manufacturer = aston-martin, audi, bmw, cadillac, chevrolet, chrysler, ford, gmc, lexus, lincoln, mercedes-benz, porsche, ram, rover, tesla, toyota (3763): 46903.360   <- folha mais cara
+
+A primeira divisão é car_age (6.5 anos), a variável com maior importância na árvore completa e no SVM.
+As variáveis usadas nas divisões são car_age, odometer, fuel, type, cylinders e manufacturer.
 
 
 - Comparação dos 3 modelos (conjunto de teste, 64459 linhas)
@@ -151,3 +193,8 @@ Rede neuronal   189.6       32.6          23.4           20.2           26.3
 Na faixa [500,5000] o MAPE fica entre 169.2% e 191.3% nos 3 modelos; nas faixas entre 5000 e 40000 fica entre 17.2% e 35.2%.
 Na faixa (40000,100000] o MAE é o mais alto dos 3 modelos (entre 15022 e 18090) e o SVM tem o MAE mais alto (18090).
 Nas outras 4 faixas o SVM tem o MAE e o MAPE mais baixos.
+
+*Previsões negativas no conjunto de teste (sum(P < 0))*
+SVM: 91, Rede neuronal: 71, Árvore: 0
+O SVM e a rede neuronal fazem algumas previsões de preço negativo, que não têm significado real.
+A árvore não tem previsões negativas porque cada folha prevê a média dos preços dos carros de treino dessa folha.
