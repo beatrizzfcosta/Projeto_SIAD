@@ -1,0 +1,1 @@
+#modeling: regressão linear (LM) e random forest (RF) (leticia)
