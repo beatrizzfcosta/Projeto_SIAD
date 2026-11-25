@@ -155,8 +155,10 @@ P_dt_full <- predict(M_dt_full, teste)
 mmetric(teste$price, P_dt_full, c("MAE", "MAPE", "NMAE"))
 
 # Desenhar a árvore (o modelo rpart está dentro de @object)
+png("figuras/arvore_decisao.png", width = 1600, height = 1000)
 plot(M_dt_full@object, uniform = TRUE, margin = 0.1)
 text(M_dt_full@object, cex = 0.6, pretty = 1)
+dev.off()
 
 # Importância das variáveis segundo a árvore
 round(M_dt_full@object$variable.importance, 0)
@@ -191,10 +193,13 @@ mae <- c(SVM            = mmetric(teste$price, P_svm,    "MAE"),
          "Rede neuronal" = mmetric(teste$price, P_mlp,    "MAE"),
          "Árvore"        = mmetric(teste$price, P_arvore, "MAE"))
 mae
+png("figuras/mae_por_modelo.png", width = 800, height = 600)
 barplot(mae, main = "MAE por modelo (conjunto de teste)", ylab = "MAE ($)")
+dev.off()
 
 
 # Gráfico 2: preço real vs previsto (linha vermelha = previsão perfeita)
+png("figuras/real_vs_previsto.png", width = 1500, height = 500)
 par(mfrow = c(1, 3))   # 3 gráficos lado a lado
 plot(teste$price, P_svm, pch = ".", main = "SVM",
      xlab = "Preço real", ylab = "Preço previsto")
@@ -206,6 +211,7 @@ plot(teste$price, P_arvore, pch = ".", main = "Árvore",
      xlab = "Preço real", ylab = "Preço previsto")
 abline(0, 1, col = "red")
 par(mfrow = c(1, 1))   # voltar a 1 gráfico
+dev.off()
 
 
 # Gráfico 3: MAE e MAPE por faixa de preço real
@@ -218,18 +224,22 @@ mae_faixa <- rbind(SVM             = tapply(abs(teste$price - P_svm),    faixa, 
                    "Rede neuronal" = tapply(abs(teste$price - P_mlp),    faixa, mean),
                    "Árvore"        = tapply(abs(teste$price - P_arvore), faixa, mean))
 round(mae_faixa, 0)
+png("figuras/mae_por_faixa.png", width = 900, height = 600)
 barplot(mae_faixa, beside = TRUE, legend.text = TRUE,
         args.legend = list(x = "topleft"), cex.names = 0.8,
         main = "MAE por faixa de preço", xlab = "Preço real ($)", ylab = "MAE ($)")
+dev.off()
 
 # MAPE por faixa (%)
 mape_faixa <- rbind(SVM             = tapply(abs(teste$price - P_svm)    / teste$price * 100, faixa, mean),
                     "Rede neuronal" = tapply(abs(teste$price - P_mlp)    / teste$price * 100, faixa, mean),
                     "Árvore"        = tapply(abs(teste$price - P_arvore) / teste$price * 100, faixa, mean))
 round(mape_faixa, 1)
+png("figuras/mape_por_faixa.png", width = 900, height = 600)
 barplot(mape_faixa, beside = TRUE, legend.text = TRUE,
         args.legend = list(x = "topright"), cex.names = 0.8,
         main = "MAPE por faixa de preço", xlab = "Preço real ($)", ylab = "MAPE (%)")
+dev.off()
 
 # Gráfico 4: MAE consoante o tamanho da amostra de treino
 # (valores dos outputs dos testes de tamanho acima)
@@ -238,8 +248,10 @@ mae_svm    <- c(4519.5, 4245.0, 4013.0, 3781.2, 3587.2)
 linhas_mlp <- c(2000, 5000, 10000, 20000, 40000, 128916)
 mae_mlp    <- c(6575.4, 5580.6, 4961.3, 4515.1, 4305.7, 4163.9)
 
+png("figuras/mae_vs_tamanho_amostra.png", width = 800, height = 600)
 plot(linhas_mlp, mae_mlp, type = "b", col = "blue", ylim = c(3500, 7000),
      main = "MAE vs tamanho da amostra de treino",
      xlab = "Linhas de treino", ylab = "MAE ($)")
 lines(linhas_svm, mae_svm, type = "b", col = "red")
 legend("topright", legend = c("SVM", "Rede neuronal"), col = c("red", "blue"), lty = 1)
+dev.off()
