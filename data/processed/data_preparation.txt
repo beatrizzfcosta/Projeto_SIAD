@@ -53,6 +53,8 @@ price <= 0: 10.288 registos removidos (anúncios sem preço real/placeholders; P
 
 Outliers extremos muito acima de Q3 ($22.500) e de P99 ($89.900), evitando distorção por erros de digitação ou valores fictícios.
 
+Boxplot do preço antes da filtragem em escala logarítmica (figuras/prep_boxplot_price_antes.png), porque há valores até 1e24; os preços iguais a 0 (10288) ficam de fora do gráfico porque o logaritmo de 0 não existe.
+
 Após a limpeza de outlier, a distribuição ficou assim:
 
    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
@@ -204,6 +206,7 @@ Os valores em falta foram substituídos pelo valor fixo "unknown", tal como em c
 
 - manufacturer: valor fixo "unknown" (ver acima).
 - type e drive: imputação por hot deck (pacote rminer), em que cada valor em falta é substituído pelo valor do veículo mais semelhante (1 vizinho). A semelhança foi medida com base em manufacturer, model, year, odometer, cylinders, fuel e transmission. O price não foi usado, por ser a variável a prever.
+Foi usado set.seed(42) antes de cada hot deck, porque o método escolhe ao acaso entre carros igualmente parecidos; assim, o resultado é reprodutível.
 - paint_color: imputação por valor fixo "unknown", uma vez que a cor do veículo não pode ser deduzida a partir das restantes características.
 
 *Resultado*
@@ -212,13 +215,13 @@ Após a imputação, as quatro variáveis ficaram sem valores em falta (0 NAs).
 
 type:
         bus convertible       coupe   hatchback    mini-van     offroad       other
-        471        5632        8912        7814        5902         357        6785
+        471        5632        8911        7814        5902         357        6785
      pickup       sedan         SUV       truck         van       wagon
-      28109       42617       63342       12264        7240        3930
+      28109       42618       63342       12264        7240        3930
 
 drive:
   4wd   fwd   rwd
-89058 64793 39524
+89059 64792 39524
 
 paint_color:
   black    blue   brown  custom   green    grey  orange  purple     red  silver unknown   white  yellow 
