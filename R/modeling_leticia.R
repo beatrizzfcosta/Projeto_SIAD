@@ -4,7 +4,7 @@ library(rminer)
 
 df <- readRDS("data/processed/vehicles_clean.rds")
 
-# 2/3 treino, 1/3 teste (igual ao da Beatriz)
+# 2/3 treino, 1/3 teste
 set.seed(42)
 H <- holdout(df$price, ratio = 2/3, mode = "random")
 treino <- df[H$tr, ]
