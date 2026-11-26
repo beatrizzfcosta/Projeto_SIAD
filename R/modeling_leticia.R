@@ -18,6 +18,7 @@ teste_sem  <- teste[, names(teste) != "model"]
 
 M_lm1 <- fit(price ~ ., data = treino_sem, model = "lm")
 P_lm1 <- predict(M_lm1, teste_sem)
+n_neg_lm1 <- sum(P_lm1 < 0)
 P_lm1[P_lm1 < 0] <- 0
 res_lm1 <- mmetric(teste$price, P_lm1, c("MAE", "MAPE", "NMAE"))
 
@@ -28,6 +29,7 @@ teste_com$model[novos] <- "other"
 
 M_lm2 <- fit(price ~ ., data = treino, model = "lm")
 P_lm2 <- predict(M_lm2, teste_com)
+n_neg_lm2 <- sum(P_lm2 < 0)
 P_lm2[P_lm2 < 0] <- 0
 res_lm2 <- mmetric(teste$price, P_lm2, c("MAE", "MAPE", "NMAE"))
 
@@ -80,6 +82,10 @@ P_rf3 <- exp(predict(M_rf3, teste_rf))
 res_rf3 <- mmetric(teste$price, P_rf3, c("MAE", "MAPE", "NMAE"))
 
 saveRDS(P_rf2, "data/processed/pred_rf.rds")
+saveRDS(P_rf3, "data/processed/pred_rf_log.rds")
+
+# previsoes negativas
+n_neg_lm1; n_neg_lm2; sum(P_lm3 < 0); sum(P_rf2 < 0); sum(P_rf3 < 0)
 
 # resumo e gráficos
 tabela <- rbind(
@@ -92,24 +98,69 @@ tabela <- rbind(
 )
 round(tabela, 3)
 
-# gráfico 1 - Comparação do MAE entre os modelos
-par(mar = c(10, 4, 4, 2) + 0.1)
-barplot(
-  tabela[, "MAE"],
-  main = "Comparação do Erro Absoluto Médio (MAE) por Modelo",
-  ylab = "MAE ($)",
-  col = "steelblue",
-  border = "white",
-  las = 2,
-  cex.names = 0.85
+# grafico 1 - MAE e MAPE por iteracao: LM e RF
+png("figuras/lm_rf_mae_mape.png", width = 1200, height = 550)
+par(mfrow = c(1, 2), mar = c(9, 4.5, 3, 1.5))
+barplot(tabela[, "MAE"], las = 2, col = "steelblue", border = "white",
+        cex.names = 0.85, ylim = c(0, max(tabela[, "MAE"]) * 1.12),
+        main = "MAE por Modelo (LM e RF)", ylab = "MAE ($)")
+barplot(tabela[, "MAPE"], las = 2, col = "darkorange", border = "white",
+        cex.names = 0.85, main = "MAPE por Modelo (LM e RF)", ylab = "MAPE (%)")
+par(mfrow = c(1, 1))
+dev.off()
+
+# grafico 2: RSC e Curva REC (rf20k)
+png("figuras/rf20k_rsc_rec.png", width = 1300, height = 550)
+par(mfrow = c(1, 2), mar = c(5, 4.5, 3.5, 1.5))
+mgraph(teste$price, P_rf2, graph = "RSC",
+       main = "Preco Real vs. Previsto (RF 20k)")
+mgraph(teste$price, P_rf2, graph = "REC",
+       main = "Curva REC - Random Forest (20k)", Grid = 10)
+par(mfrow = c(1, 1))
+dev.off()
+
+# grafico 3: Real vs Previsto (LM_3, RF_2 e RF_3)
+png("figuras/lm_rf_real_vs_previsto.png", width = 1500, height = 500)
+par(mfrow = c(1, 3), mar = c(4.5, 4.5, 3, 1.5))
+plot(teste$price, P_lm3, pch = ".", main = "LM_3 (model + log)",
+     xlab = "Preco real ($)", ylab = "Preco previsto ($)")
+abline(0, 1, col = "red", lwd = 1.5)
+
+plot(teste$price, P_rf2, pch = ".", main = "RF_2 (20k, top 50)",
+     xlab = "Preco real ($)", ylab = "Preco previsto ($)")
+abline(0, 1, col = "red", lwd = 1.5)
+
+plot(teste$price, P_rf3, pch = ".", main = "RF_3 (20k, top 50 + log)",
+     xlab = "Preco real ($)", ylab = "Preco previsto ($)")
+abline(0, 1, col = "red", lwd = 1.5)
+par(mfrow = c(1, 1))
+dev.off()
+
+# grafico 4: MAE e MAPE por preco (RF_2 e RF_3)
+faixa <- cut(teste$price,
+             breaks = c(500, 5000, 10000, 20000, 40000, 100000),
+             include.lowest = TRUE, dig.lab = 6)
+
+mae_faixa <- rbind(
+  "RF 20k (preco)"     = tapply(abs(teste$price - P_rf2), faixa, mean),
+  "RF 20k (log(preco))" = tapply(abs(teste$price - P_rf3), faixa, mean)
 )
 
-# gráfico 2 - Real vs Previsto
-par(mar = c(5, 4, 4, 2) + 0.1)
-mgraph(teste$price, P_rf2, graph = "RSC",
-       main = "Preço Real vs. Previsto (Random Forest 20k)")
+mape_faixa <- rbind(
+  "RF 20k (preco)"     = tapply(abs(teste$price - P_rf2) / teste$price * 100, faixa, mean),
+  "RF 20k (log(preco))" = tapply(abs(teste$price - P_rf3) / teste$price * 100, faixa, mean)
+)
 
-# gráfico 3: Curva REC - Regressão
-mgraph(teste$price, P_rf2, graph = "REC",
-       main = "Curva REC - Random Forest (20k)",
-       Grid = 10)
+png("figuras/rf2_rf3_por_faixa.png", width = 1300, height = 550)
+par(mfrow = c(1, 2), mar = c(7, 4.5, 3, 1.5))
+barplot(mae_faixa, beside = TRUE, legend.text = TRUE,
+        args.legend = list(x = "topleft", bty = "n"),
+        ylim = c(0, max(mae_faixa, na.rm = TRUE) * 1.12),
+        las = 2, cex.names = 0.85,
+        main = "MAE por faixa de preco (RF_2 vs RF_3)", ylab = "MAE ($)")
+barplot(mape_faixa, beside = TRUE, legend.text = TRUE,
+        args.legend = list(x = "topright", bty = "n"),
+        las = 2, cex.names = 0.85,
+        main = "MAPE por faixa de preco (RF_2 vs RF_3)", ylab = "MAPE (%)")
+par(mfrow = c(1, 1))
+dev.off()
