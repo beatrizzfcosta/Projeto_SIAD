@@ -1,4 +1,4 @@
-# modeling: Regressão Linear e Random Forest (Letícia)
+# modeling: Regressão Linear e Random Forest
 
 library(rminer)
 

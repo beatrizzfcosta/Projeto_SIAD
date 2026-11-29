@@ -1,4 +1,5 @@
-# Modeling: SVM, Rede Neuronal e Árvore de Decisão (Beatriz)
+# Modeling: SVM, Rede Neuronal e Árvore de Decisão 
+
 #install.packages("rpart.plot")
 library(rpart.plot)
 library(rminer)
