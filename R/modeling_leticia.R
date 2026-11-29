@@ -16,7 +16,7 @@ teste  <- df[H$ts, ]
 treino_sem <- treino[, names(treino) != "model"]
 teste_sem  <- teste[, names(teste) != "model"]
 
-M_lm1 <- fit(price ~ ., data = treino_sem, model = "lm")
+system.time(M_lm1 <- fit(price ~ ., data = treino_sem, model = "lm"))
 P_lm1 <- predict(M_lm1, teste_sem)
 n_neg_lm1 <- sum(P_lm1 < 0)
 P_lm1[P_lm1 < 0] <- 0
@@ -27,7 +27,7 @@ teste_com <- teste
 novos <- !(as.character(teste_com$model) %in% unique(as.character(treino$model)))
 teste_com$model[novos] <- "other"
 
-M_lm2 <- fit(price ~ ., data = treino, model = "lm")
+system.time(M_lm2 <- fit(price ~ ., data = treino, model = "lm"))
 P_lm2 <- predict(M_lm2, teste_com)
 n_neg_lm2 <- sum(P_lm2 < 0)
 P_lm2[P_lm2 < 0] <- 0
@@ -38,7 +38,7 @@ treino_log <- treino
 treino_log$log_price <- log(treino_log$price)
 treino_log$price <- NULL
 
-M_lm3 <- fit(log_price ~ ., data = treino_log, model = "lm")
+system.time(M_lm3 <- fit(log_price ~ ., data = treino_log, model = "lm"))
 P_lm3 <- exp(predict(M_lm3, teste_com))
 res_lm3 <- mmetric(teste$price, P_lm3, c("MAE", "MAPE", "NMAE"))
 
@@ -61,14 +61,14 @@ teste_rf$model <- factor(m_ts, levels = levels(treino_rf$model))
 # RF amostra 5.000 linhas
 set.seed(42)
 amostra5k <- treino_rf[sample(nrow(treino_rf), 5000), ]
-M_rf1 <- fit(price ~ ., data = amostra5k, model = "randomForest")
+system.time(M_rf1 <- fit(price ~ ., data = amostra5k, model = "randomForest"))
 P_rf1 <- predict(M_rf1, teste_rf)
 res_rf1 <- mmetric(teste$price, P_rf1, c("MAE", "MAPE", "NMAE"))
 
 # RF amostra 20.000 linhas
 set.seed(42)
 amostra20k <- treino_rf[sample(nrow(treino_rf), 20000), ]
-M_rf2 <- fit(price ~ ., data = amostra20k, model = "randomForest")
+system.time(M_rf2 <- fit(price ~ ., data = amostra20k, model = "randomForest"))
 P_rf2 <- predict(M_rf2, teste_rf)
 res_rf2 <- mmetric(teste$price, P_rf2, c("MAE", "MAPE", "NMAE"))
 
@@ -77,7 +77,8 @@ amostra20k_log <- amostra20k
 amostra20k_log$log_price <- log(amostra20k_log$price)
 amostra20k_log$price <- NULL
 
-M_rf3 <- fit(log_price ~ ., data = amostra20k_log, model = "randomForest")
+set.seed(42)
+system.time(M_rf3 <- fit(log_price ~ ., data = amostra20k_log, model = "randomForest"))
 P_rf3 <- exp(predict(M_rf3, teste_rf))
 res_rf3 <- mmetric(teste$price, P_rf3, c("MAE", "MAPE", "NMAE"))
 
@@ -98,13 +99,16 @@ tabela <- rbind(
 )
 round(tabela, 3)
 
+cores_iter <- c("#2B5C8F", "#4EA8DE", "#2A9D8F", "#E9C46A", "#F4A261", "#E76F51")
+cores_faixa <- c("#2B5C8F", "#E76F51")
+
 # grafico 1 - MAE e MAPE por iteracao: LM e RF
 png("figuras/lm_rf_mae_mape.png", width = 1200, height = 550)
 par(mfrow = c(1, 2), mar = c(9, 4.5, 3, 1.5))
-barplot(tabela[, "MAE"], las = 2, col = "steelblue", border = "white",
+barplot(tabela[, "MAE"], las = 2, col = cores_iter, border = "white",
         cex.names = 0.85, ylim = c(0, max(tabela[, "MAE"]) * 1.12),
         main = "MAE por Modelo (LM e RF)", ylab = "MAE ($)")
-barplot(tabela[, "MAPE"], las = 2, col = "darkorange", border = "white",
+barplot(tabela[, "MAPE"], las = 2, col = cores_iter, border = "white",
         cex.names = 0.85, main = "MAPE por Modelo (LM e RF)", ylab = "MAPE (%)")
 par(mfrow = c(1, 1))
 dev.off()
@@ -154,11 +158,13 @@ mape_faixa <- rbind(
 png("figuras/rf2_rf3_por_faixa.png", width = 1300, height = 550)
 par(mfrow = c(1, 2), mar = c(7, 4.5, 3, 1.5))
 barplot(mae_faixa, beside = TRUE, legend.text = TRUE,
+        col = cores_faixa, border = "white",
         args.legend = list(x = "topleft", bty = "n"),
         ylim = c(0, max(mae_faixa, na.rm = TRUE) * 1.12),
         las = 2, cex.names = 0.85,
         main = "MAE por faixa de preco (RF_2 vs RF_3)", ylab = "MAE ($)")
 barplot(mape_faixa, beside = TRUE, legend.text = TRUE,
+        col = cores_faixa, border = "white",
         args.legend = list(x = "topright", bty = "n"),
         las = 2, cex.names = 0.85,
         main = "MAPE por faixa de preco (RF_2 vs RF_3)", ylab = "MAPE (%)")

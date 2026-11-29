@@ -43,13 +43,6 @@ system.time(M_svm <- fit(price ~ ., data = amostra, model = "svm"))
 P_svm <- predict(M_svm, teste)
 mmetric(teste$price, P_svm, c("MAE", "MAPE", "NMAE"))
 
-# Amostra de 40000 linhas - demora muito tempo
-# set.seed(42)
-# amostra <- treino[sample(nrow(treino), 40000), ]
-# system.time(M_svm <- fit(price ~ ., data = amostra, model = "svm"))
-# P_svm <- predict(M_svm, teste)
-# mmetric(teste$price, P_svm, c("MAE", "MAPE", "NMAE"))
-
 saveRDS(P_svm, "data/processed/pred_svm.rds")
 
 # Importância das variáveis no SVM (modelo de 20000 linhas)
@@ -178,22 +171,9 @@ mmetric(teste$price, P_dt3, c("MAE", "MAPE", "NMAE"))
 
 saveRDS(P_dt3, "data/processed/pred_arvore.rds")
 
-# Desenhar a árvore (o modelo rpart está dentro de @object)
-# Versão com a árvore completa: ilegível, porque as divisões pelo model mostram centenas de nomes
-# png("figuras/arvore_decisao.png", width = 1600, height = 1000)
-# plot(M_dt_full@object, uniform = TRUE, margin = 0.1)
-# text(M_dt_full@object, cex = 0.6, pretty = 1)
-# dev.off()
-
 # Árvore só para interpretar (figura): sem model, para os rótulos serem legíveis
 M_dt_interp <- fit(price ~ . -model, data = treino, model = "rpart")
 sum(M_dt_interp@object$frame$var == "<leaf>")   # número de folhas
-
-# Versão com plot() + text(): os rótulos compridos (ex.: lista de marcas) não partem de linha e sobrepõem-se
-#png("figuras/arvore_decisao.png", width = 2400, height = 1200)
-#plot(M_dt_interp@object, uniform = TRUE, margin = 0.1)
-#text(M_dt_interp@object, cex = 0.8, pretty = 0, digits = 6)
-#dev.off()
 
 # Versão final com o pacote rpart.plot (não dado em aula; usado só para desenhar a árvore,
 # porque permite partir os rótulos compridos em várias linhas)
@@ -208,7 +188,7 @@ png("figuras/arvore_decisao.png", width = 2400, height = 1200)
 rpart.plot(M_dt_interp@object, split.fun = quebra_linha, faclen = 0, digits = -6)
 dev.off()
 
-# Regras da árvore em texto (valores exatos de cada divisão e folha, para o relatório)
+# Regras da árvore em texto (valores exatos de cada divisão e folha)
 print(M_dt_interp@object)
 
 # Gráficos dos resultados
@@ -220,33 +200,51 @@ P_arvore <- readRDS("data/processed/pred_arvore.rds")
 # Quantas previsões são negativas (um preço negativo não faz sentido)
 sum(P_svm < 0); sum(P_mlp < 0); sum(P_arvore < 0)
 
+cores_modelos <- c("#2B5C8F", "#4EA8DE", "#E9C46A", "#2A9D8F", "#E76F51")
+
 # Gráfico 1: MAE de cada modelo no conjunto de teste
-mae <- c(SVM            = mmetric(teste$price, P_svm,    "MAE"),
+mae <- c(SVM             = mmetric(teste$price, P_svm,    "MAE"),
          "Rede neuronal" = mmetric(teste$price, P_mlp,    "MAE"),
-         "Árvore"        = mmetric(teste$price, P_arvore, "MAE"))
+         "Árvore"        = mmetric(teste$price, P_arvore, "MAE"),
+         "Random Forest" = mmetric(teste$price, P_rf2,    "MAE"),
+         "Reg. Linear"   = mmetric(teste$price, P_lm3,    "MAE"))
 mae
 png("figuras/mae_por_modelo.png", width = 800, height = 600)
-barplot(mae, main = "MAE por modelo (conjunto de teste)", ylab = "MAE ($)")
+barplot(mae, col = cores_modelos, border = "white",
+        ylim = c(0, max(mae) * 1.15),
+        main = "MAE por modelo (conjunto de teste)", ylab = "MAE ($)")
 dev.off()
 
 
 # Gráfico 2: preço real vs previsto (linha vermelha = previsão perfeita)
-png("figuras/real_vs_previsto.png", width = 1500, height = 500)
-par(mfrow = c(1, 3))   # 3 gráficos lado a lado
-plot(teste$price, P_svm, pch = ".", main = "SVM",
-     xlab = "Preço real", ylab = "Preço previsto")
-abline(0, 1, col = "red")
-plot(teste$price, P_mlp, pch = ".", main = "Rede neuronal",
-     xlab = "Preço real", ylab = "Preço previsto")
-abline(0, 1, col = "red")
-plot(teste$price, P_arvore, pch = ".", main = "Árvore",
-     xlab = "Preço real", ylab = "Preço previsto")
-abline(0, 1, col = "red")
+png("figuras/real_vs_previsto.png", width = 1500, height = 950)
+par(mfrow = c(2, 3), mar = c(4.5, 4.5, 3, 1.5))   # 2 linhas x 3 colunas
+
+plot(teste$price, P_svm, pch = ".", main = "SVM (20k)",
+     xlab = "Preço real ($)", ylab = "Preço previsto ($)")
+abline(0, 1, col = "red", lwd = 1.5)
+
+plot(teste$price, P_mlp, pch = ".", main = "Rede neuronal (full, sem model)",
+     xlab = "Preço real ($)", ylab = "Preço previsto ($)")
+abline(0, 1, col = "red", lwd = 1.5)
+
+plot(teste$price, P_arvore, pch = ".", main = "Árvore (cp = 0.0001)",
+     xlab = "Preço real ($)", ylab = "Preço previsto ($)")
+abline(0, 1, col = "red", lwd = 1.5)
+
+plot(teste$price, P_rf2, pch = ".", main = "Random Forest - RF_2 (20k, top 50)",
+     xlab = "Preço real ($)", ylab = "Preço previsto ($)")
+abline(0, 1, col = "red", lwd = 1.5)
+
+plot(teste$price, P_lm3, pch = ".", main = "Regressão Linear - LM_3 (model + log)",
+     xlab = "Preço real ($)", ylab = "Preço previsto ($)")
+abline(0, 1, col = "red", lwd = 1.5)
+
 par(mfrow = c(1, 1))   # voltar a 1 gráfico
 dev.off()
 
 
-# Gráfico 3: MAE e MAPE por faixa de preço real
+# Gráfico 3: MAE e MAPE por faixa de preço real (1 representante por modelo)
 faixa <- cut(teste$price, breaks = c(500, 5000, 10000, 20000, 40000, 100000),
              include.lowest = TRUE, dig.lab = 6)
 table(faixa)   # quantos carros em cada faixa
@@ -254,22 +252,30 @@ table(faixa)   # quantos carros em cada faixa
 # MAE por faixa ($)
 mae_faixa <- rbind(SVM             = tapply(abs(teste$price - P_svm),    faixa, mean),
                    "Rede neuronal" = tapply(abs(teste$price - P_mlp),    faixa, mean),
-                   "Árvore"        = tapply(abs(teste$price - P_arvore), faixa, mean))
+                   "Árvore"        = tapply(abs(teste$price - P_arvore), faixa, mean),
+                   "Random Forest" = tapply(abs(teste$price - P_rf2),    faixa, mean),
+                   "Reg. Linear"   = tapply(abs(teste$price - P_lm3),    faixa, mean))
 round(mae_faixa, 0)
-png("figuras/mae_por_faixa.png", width = 900, height = 600)
+png("figuras/mae_por_faixa.png", width = 1000, height = 600)
 barplot(mae_faixa, beside = TRUE, legend.text = TRUE,
-        args.legend = list(x = "topleft"), cex.names = 0.8,
+        col = cores_modelos, border = "white",
+        ylim = c(0, max(mae_faixa, na.rm = TRUE) * 1.15),
+        args.legend = list(x = "topleft", bty = "n"), cex.names = 0.85,
         main = "MAE por faixa de preço", xlab = "Preço real ($)", ylab = "MAE ($)")
 dev.off()
 
 # MAPE por faixa (%)
 mape_faixa <- rbind(SVM             = tapply(abs(teste$price - P_svm)    / teste$price * 100, faixa, mean),
                     "Rede neuronal" = tapply(abs(teste$price - P_mlp)    / teste$price * 100, faixa, mean),
-                    "Árvore"        = tapply(abs(teste$price - P_arvore) / teste$price * 100, faixa, mean))
+                    "Árvore"        = tapply(abs(teste$price - P_arvore) / teste$price * 100, faixa, mean),
+                    "Random Forest" = tapply(abs(teste$price - P_rf2)    / teste$price * 100, faixa, mean),
+                    "Reg. Linear"   = tapply(abs(teste$price - P_lm3)    / teste$price * 100, faixa, mean))
 round(mape_faixa, 1)
-png("figuras/mape_por_faixa.png", width = 900, height = 600)
+png("figuras/mape_por_faixa.png", width = 1000, height = 600)
 barplot(mape_faixa, beside = TRUE, legend.text = TRUE,
-        args.legend = list(x = "topright"), cex.names = 0.8,
+        col = cores_modelos, border = "white",
+        ylim = c(0, max(mape_faixa, na.rm = TRUE) * 1.15),
+        args.legend = list(x = "topright", bty = "n"), cex.names = 0.85,
         main = "MAPE por faixa de preço", xlab = "Preço real ($)", ylab = "MAPE (%)")
 dev.off()
 
