@@ -44,6 +44,15 @@ system.time(M_svm <- fit(price ~ ., data = amostra, model = "svm"))
 P_svm <- predict(M_svm, teste)
 mmetric(teste$price, P_svm, c("MAE", "MAPE", "NMAE"))
 
+
+# Amostra de 40000 linhas - demora muito tempo
+# set.seed(42)
+# amostra <- treino[sample(nrow(treino), 40000), ]
+# system.time(M_svm <- fit(price ~ ., data = amostra, model = "svm"))
+# P_svm <- predict(M_svm, teste)
+# mmetric(teste$price, P_svm, c("MAE", "MAPE", "NMAE"))
+
+
 saveRDS(P_svm, "data/processed/pred_svm.rds")
 
 # Importância das variáveis no SVM (modelo de 20000 linhas)
