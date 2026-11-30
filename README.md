@@ -145,6 +145,18 @@ Every phase is covered, both in the report and in the R code, and the iterations
    source("R/01_business_understanding.R")
    ```
 
+### Modeling: run order
+
+`R/04_modeling_LM_RF.R` (Letícia) must be run **before** `R/04_modeling_SVM_MLP_Arvore.R` (Beatriz).
+
+The comparison charts in `R/04_modeling_SVM_MLP_Arvore.R` (`mae_por_modelo.png`, `real_vs_previsto.png`, `mae_por_faixa.png` and `mape_por_faixa.png`) also use the Random Forest (`P_rf2`) and Linear Regression (`P_lm3`) predictions. These are created by `R/04_modeling_LM_RF.R`, which saves them to `data/processed/pred_rf.rds` and `data/processed/pred_lm.rds`. If that script has not been run first, the charts fail with `object 'P_rf2' not found`.
+
+```r
+source("R/03_data_preparation.R")       # creates data/processed/vehicles_clean.rds
+source("R/04_modeling_LM_RF.R")         # LM and RF, saves pred_lm.rds and pred_rf.rds
+source("R/04_modeling_SVM_MLP_Arvore.R") # SVM, MLP and decision tree + comparison charts
+```
+
 ---
 
 ## Deliverables
