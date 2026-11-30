@@ -80,7 +80,7 @@ Tempo de treino:
 
 Decisão: amostra de 20000 linhas.
 O erro continuou a descer a cada aumento da amostra, mas o tempo de treino cresceu muito mais do que o número de linhas.
-Com 20000 linhas o treino demora cerca de 3 minutos (169.238 s); com 40000 linhas demorou 673.211 s. Escolhemos este tamanho como equilíbrio entre erro e tempo, tendo em conta que o k-fold (10-fold) na avaliação treina 10 modelos.
+Com 20000 linhas o treino demora cerca de 3 minutos (169.238 s); com 40000 linhas demorou 673.211 s. Escolhemos este tamanho como equilíbrio entre erro e tempo.
 
 Resultado do SVM (amostra de 20000): MAE = 3781.202, MAPE = 52.865, NMAE = 3.800203
 Previsões guardadas em data/processed/pred_svm.rds
