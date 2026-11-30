@@ -38,7 +38,7 @@ sum(df$price > 0 & df$price < 500, na.rm = TRUE)
 sum(df$price > 150000, na.rm = TRUE)
 sum(df$price > 250000, na.rm = TRUE)
 
-# boxplot do preço antes da filtragem (identificar outliers por visualização, Aula 3-1)
+# boxplot do preço antes da filtragem (identificar outliers por visualização)
 # escala logarítmica porque há preços até 1e24; os preços 0 ficam de fora (não existe log de 0)
 # linhas vermelhas = limites escolhidos (500 e 100000)
 png("figuras/prep_boxplot_price_antes.png", width = 800, height = 600)
@@ -60,8 +60,16 @@ n_antes_price - nrow(df)
 nrow(df)
 summary(df$price)
 
-#4. A análise e filtragem de year e odometer para tratar outliers
+# boxplot do preço depois da filtragem
+# já não precisa de escala logarítmica porque o máximo é 100000
+png("figuras/prep_boxplot_price_depois.png", width = 800, height = 600)
+boxplot(df$price,
+        main = "Preço depois da filtragem (500 $ a 100 000 $)",
+        ylab = "Preço ($)",
+        col = "lightblue")
+dev.off()
 
+#4. A análise e filtragem de year e odometer para tratar outliers
 # year análise
 summary(df$year)
 quantile(df$year, probs = c(0, 0.005, 0.01, 0.05, 0.95, 0.99, 1), na.rm = TRUE)
