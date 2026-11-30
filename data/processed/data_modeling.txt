@@ -30,16 +30,19 @@ RF_1 (5k, top 50)        | 4923.816 |   73.363 | 4.949 |     52.78
 RF_2 (20k, top 50)       | 4219.229 |   61.921 | 4.240 |    756.43
 RF_3 (20k, top 50 + log) | 4343.545 |   45.407 | 4.365 |    750.81
 
-A transformação `log(price)` ajuda a reduzir o erro relativo durante o treino, mas o MAPE continua sensível a preços baixos.
+A transformação log(price) ajuda a reduzir o erro relativo durante o treino, mas o MAPE continua sensível a preços baixos.
+
+Vale a pena salientar que os modelos LM_1 e LM_2 registaram 3.034 e 2.972 previsões negativas, respetivamente (antes do truncamento a $0)
+LM_3 e RF não apresentaram previsões negativas.
 
 4. Gráficos e Conclusões
-- MAE e MAPE por modelo (`lm_rf_mae_mape.png`): mostra a redução consistente do erro desde a baseline linear (`LM_1`) até ao `RF_2` em MAE, enquanto o `RF_3` se destaca com o menor MAPE.
-- Real vs. Previsto e Curva REC (`rf20k_rsc_rec.png` e `lm_rf_real_vs_previsto.png`): confirmam um alinhamento mais próximo da diagonal nos preços baixos e médios com maior dispersão nos veículos mais caros, e mostram na curva REC que cerca de 90% das previsões do `RF_2` têm desvio absoluto até ~$10.000.
-- Análise por faixa de preço (`rf2_rf3_por_faixa.png`): evidencia o trade-off entre `RF_2` e `RF_3` — `log(price)` reduz bastante o MAPE nas faixas mais baixas, mas aumenta o MAE absoluto nas faixas de preço mais elevadas.
-- Conclusão: a Random Forest supera claramente a Regressão Linear por captar relações não lineares. O `RF_2` é o melhor modelo em erro absoluto ($4.219,23), enquanto o `RF_3` (com `log(price)`) reduz melhor o erro percentual (45,41%). Passar de 5k para 20k linhas melhora a precisão, mas eleva o tempo de treino para cerca de 12,5 minutos, justificando a amostragem utilizada.
+- MAE e MAPE por modelo (lm_rf_mae_mape.png): mostra a redução consistente do erro desde a baseline linear (`LM_1`) até ao `RF_2` em MAE, enquanto o `RF_3` se destaca com o menor MAPE.
+- Real vs. Previsto e Curva REC (rf20k_rsc_rec.png e lm_rf_real_vs_previsto.png): confirmam um alinhamento mais próximo da diagonal nos preços baixos e médios com maior dispersão nos veículos mais caros, e mostram na curva REC que cerca de 90% das previsões do `RF_2` têm desvio absoluto até ~$10.000.
+- Análise por faixa de preço (rf2_rf3_por_faixa.png): evidencia o trade-off entre RF_2 e RF_3, log(price) reduz bastante o MAPE nas faixas mais baixas, mas aumenta o MAE absoluto nas faixas de preço mais elevadas.
+- Conclusão: a Random Forest supera claramente a Regressão Linear por captar relações não lineares. O `RF_2` é o melhor modelo em erro absoluto ($4.219,23), enquanto o RF_3 (com log(price)) reduz melhor o erro percentual (45,41%). Passar de 5k para 20k linhas melhora a precisão, mas eleva o tempo de treino para cerca de 12,5 minutos, justificando a amostragem utilizada.
 
 Em suma:
-- O `RF_2` (20k, top 50) é o melhor modelo global porque minimiza o erro monetário médio (MAE = $4.219,23) e o NMAE (4,240), enquanto o `RF_3` é a melhor alternativa quando se pretende privilegiar o erro percentual relativo (MAPE = 45,41%).
+- O RF_2 (20k, top 50) é o melhor modelo global porque minimiza o erro monetário médio (MAE = $4.219,23) e o NMAE (4,240), enquanto o RF_3 é a melhor alternativa quando se pretende privilegiar o erro percentual relativo (MAPE = 45,41%).
 
 # Modeling: SVM, Rede Neuronal e Árvore de Decisão 
 
