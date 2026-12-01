@@ -126,7 +126,7 @@ The SVM is the only model that meets the success criterion (MAE < $4,000). `car_
 │   ├── 04_modeling_LM_RF.R          # Phases 4–5: linear regression and random forest (Letícia)
 │   └── 04_modeling_SVM_MLP_Arvore.R # Phases 4–5: SVM, neural network, decision tree and comparison charts (Beatriz)
 ├── report/                          # Written report
-├── presentation/                    # Presentation slides
+├── documents/                    # Project Report and Presentation slides
 └── README.md
 ```
 
